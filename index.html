@@ -89,13 +89,13 @@ function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMo
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
 function initForm(){$('rfiNumber').value=nextId();$('rfiDate').value=dateString();$('today').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
 function statusTag(s){return '<span class="status '+s.toLowerCase()+'">'+s+'</span>'}
-function row(r){return '<div class="rfi-row"><div><div class="rfi-id">'+r.id+'</div><div class="rfi-sub">'+r.project+' · '+r.location+'</div><div class="rfi-sub">'+r.desc+'</div></div>'+statusTag(r.status)+'</div>'}
+function row(r){return '<div class="rfi-row"><div><div class="rfi-id">'+r.id+'</div><div class="rfi-sub">'+r.project+' · '+r.location+'</div><div class="rfi-sub">'+r.desc+'</div><div class="rfi-sub">Created by: '+(r.createdBy||'Demo Site Team')+' · '+r.date+'</div></div>'+statusTag(r.status)+'</div>'}
 function renderRecent(){$('recentList').innerHTML=rfis.slice(0,3).map(row).join('')}
 function renderRecords(){let q=$('searchBox').value.toLowerCase(),s=$('statusFilter').value;let list=rfis.filter(r=>(!s||r.status===s)&&[r.id,r.project,r.location,r.desc].join(' ').toLowerCase().includes(q));$('recordsList').innerHTML=list.length?list.map(row).join(''):'<div class="empty">No matching RFI records found.</div>'}
 function updateStats(){$('totalCount').textContent=String(rfis.length).padStart(2,'0');$('pendingCount').textContent=String(rfis.filter(r=>r.status==='Pending').length).padStart(2,'0');$('approvedCount').textContent=String(rfis.filter(r=>r.status==='Approved').length).padStart(2,'0');$('rejectedCount').textContent=String(rfis.filter(r=>r.status==='Rejected').length).padStart(2,'0')}
 function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-$('rfiForm').addEventListener('submit',e=>{e.preventDefault();let r={id:$('rfiNumber').value,date:$('rfiDate').value,project:$('project').value.trim(),location:$('location').value.trim(),desc:$('description').value.trim(),status:'Pending'};rfis.unshift(r);seq++;updateStats();renderRecent();resetForm();showScreen('records');toast('RFI saved in this preview. Cloud sync is not connected yet.')});
+$('rfiForm').addEventListener('submit',e=>{e.preventDefault();let r={id:$('rfiNumber').value,date:$('rfiDate').value,project:$('project').value.trim(),location:$('location').value.trim(),desc:$('description').value.trim(),status:'Pending',createdBy:$('requestedBy').value.trim()||'Site Team'};rfis.unshift(r);seq++;updateStats();renderRecent();resetForm();showScreen('records');toast('RFI saved in this preview. Cloud sync is not connected yet.')});
 initForm();renderRecent();renderRecords();updateStats();
 </script>
 </body></html>
