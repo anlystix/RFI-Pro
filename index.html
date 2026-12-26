@@ -99,9 +99,10 @@ body{background:var(--bg);color:var(--ink)}
 .chat-compose input{background:#101214;border-color:#3b4248;color:#f4f4f4}
 .chat-compose button{background:#f28b32;color:#171717}
 .toast{background:#f28b32;color:#171717}
-.bottomnav{transition:transform .28s ease,opacity .28s ease}
-body.chat-view.nav-hidden .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}
-body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-events:auto}
+.bottomnav{transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease;will-change:transform,opacity}
+body.nav-hidden .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}
+body.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-events:auto}
+body.keyboard-open .bottomnav{transform:translateY(120%)!important;opacity:0!important;pointer-events:none!important}
 @media(min-width:650px){body{background:#101214}.bottomnav{background:#151719;border-color:#30353a}}
 
 .fixed-project-card{background:#1a1d20;border:1px solid #30353a;border-radius:16px;padding:14px;margin-bottom:15px;overflow:hidden}
@@ -162,7 +163,7 @@ body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-
 
 /* Mobile keyboard + full-screen chat + refined motion */
 @media(max-width:649px){body.keyboard-open .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}body.keyboard-open{padding-bottom:0}
-body.chat-view .bottomnav{display:none!important}
+body.chat-view .bottomnav{display:flex!important}
 body.chat-view .content{padding:0;max-width:none}
 body.chat-view #assistant{position:fixed;inset:0;z-index:25;background:#111416;display:flex;flex-direction:column;padding:0;overflow:hidden}
 body.chat-view #assistant .page-title,body.chat-view #assistant .page-desc{display:none}
@@ -290,7 +291,7 @@ const demo=[
 ];
 let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=[...demo];let seq=13;
 const $=id=>document.getElementById(id);
-function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');document.body.classList.toggle('chat-view',name==='assistant');document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');document.body.classList.toggle('chat-view',name==='assistant');document.body.classList.remove('nav-hidden');const focused=document.activeElement;const keyboardLikely=focused&&focused.matches('input,textarea,select,[contenteditable="true"]');document.body.classList.toggle('keyboard-open',!!keyboardLikely);document.body.classList.toggle('nav-visible',!keyboardLikely);if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
 function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}showScreen('create');}
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
@@ -376,11 +377,15 @@ addRfiEntry();
 updateCalcFields();loadEngineerNotes();renderDprList();renderDrawingList();renderRecent();renderRecords();updateStats();document.body.classList.add('home-view');
 
 let keyboardHideTimer=null;
-function setKeyboardNavHidden(hidden){document.body.classList.toggle('keyboard-open',hidden);}
-document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select,[contenteditable="true"]')){clearTimeout(keyboardHideTimer);setKeyboardNavHidden(true);}});
-document.addEventListener('focusout',e=>{if(e.target.matches('input,textarea,select,[contenteditable="true"]')){clearTimeout(keyboardHideTimer);keyboardHideTimer=setTimeout(()=>{const el=document.activeElement;setKeyboardNavHidden(!!(el&&el.matches('input,textarea,select,[contenteditable="true"]')));},180);}});
+function isEditableTarget(el){return !!(el&&el.matches&&el.matches('input,textarea,select,[contenteditable="true"]'));}
+function setKeyboardNavHidden(hidden){document.body.classList.toggle('keyboard-open',hidden);if(hidden){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible');}else{document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');}}
+document.addEventListener('focusin',e=>{if(isEditableTarget(e.target)){clearTimeout(keyboardHideTimer);setKeyboardNavHidden(true);}});
+document.addEventListener('focusout',e=>{if(isEditableTarget(e.target)){clearTimeout(keyboardHideTimer);keyboardHideTimer=setTimeout(()=>{setKeyboardNavHidden(isEditableTarget(document.activeElement));},220);}});
+function handleNavScroll(y,previous){const delta=y-previous;if(Math.abs(delta)<7)return;if(delta>0){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible');}else{if(document.body.classList.contains('keyboard-open'))return;document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');}}
+let lastWindowScroll=window.scrollY;
+window.addEventListener('scroll',()=>{if(document.body.classList.contains('chat-view'))return;const y=window.scrollY;handleNavScroll(y,lastWindowScroll);lastWindowScroll=y;},{passive:true});
+let lastChatScroll=0;document.addEventListener('scroll',e=>{if(!document.body.classList.contains('chat-view'))return;const target=e.target;if(target&&target.classList&&target.classList.contains('chat-stream')){const y=target.scrollTop;handleNavScroll(y,lastChatScroll);lastChatScroll=y;}},true);
 
-let lastScrollY=window.scrollY;let scrollTick=false;window.addEventListener('scroll',()=>{if(!document.body.classList.contains('chat-view'))return;if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const y=window.scrollY,delta=y-lastScrollY;if(Math.abs(delta)>5){if(delta>0&&y>35){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible')}else if(delta<0){document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible')}}lastScrollY=y;scrollTick=false;});},{passive:true});
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
 </script>
 </body></html>
