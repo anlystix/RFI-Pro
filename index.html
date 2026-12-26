@@ -41,7 +41,7 @@
 <section class="screen active" id="home">
  <div class="home-brand"><div class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M8 19v-6h8v6M3 19h18M8 8l4 2 4-2"/><path d="m9 15 2 2 4-4"/></svg></div><div class="brandname">RFI <span>PRO</span></div><div class="brandtag">SITE INSPECTION MANAGER</div></div>
  <div class="project-slider" aria-label="Project images">
-  <img class="slide active" src="https://images.unsplash.com/photo-施工?auto=format&fit=crop&w=1200&q=80" alt="Construction project">
+  <img class="slide active" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" alt="Construction project">
   <img class="slide" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80" alt="Construction site">
   <img class="slide" src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80" alt="Building project">
   <div class="slider-caption"><span>ACTIVE PROJECT</span><strong>Project Site</strong></div><div class="slider-dots"><i class="on"></i><i></i><i></i></div>
@@ -112,7 +112,7 @@ const demo=[
 let rfis=[...demo];let seq=13;
 const $=id=>document.getElementById(id);
 function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
-function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}toast('PIN access setup will be connected with staff accounts.');}
+function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}toast('PIN access setup will be connected with staff accounts.');}
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
 function initForm(){$('rfiNumber').value=nextId();$('rfiDate').value=dateString();$('today').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
