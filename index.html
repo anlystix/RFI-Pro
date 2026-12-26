@@ -280,9 +280,54 @@ body.nav-on-inner .bottomnav{display:flex!important}
 
 .time-input-row{display:flex;gap:8px}.time-input-row input{flex:1;min-width:0}.time-input-row select{width:88px;flex:0 0 88px}
 .quick-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}.quick-access-btn{min-height:104px;text-align:left;border:1px solid #34383c;border-radius:17px;padding:14px;background:linear-gradient(145deg,#202326,#17191b);color:#f3f4f5;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.quick-access-btn>span{font-size:24px;color:#ffad68;line-height:1.1}.quick-access-btn strong{font-size:14px}.quick-access-btn small{font-size:10px;color:#aeb4ba}.attendance-coming-card{text-align:center;padding:30px 18px;margin-top:22px;border:1px solid #3b4147;border-radius:20px;background:linear-gradient(145deg,#24282c,#171a1d)}.attendance-icon{font-size:42px;color:#f5a15c;margin-bottom:12px}.coming-pill{display:inline-block;border-radius:30px;padding:6px 11px;background:#4a351f;color:#ffc38b;font-size:10px;font-weight:900;letter-spacing:1px}.attendance-coming-card h2{font-size:19px;margin:16px 0 8px;color:#f5f5f5}.attendance-coming-card p{font-size:12px;line-height:1.6;color:#b6bdc4;margin:0 auto 18px;max-width:300px}#profileRfiList .rfi-row{margin-bottom:9px}
+
+/* Authentication gate */
+body.auth-check .app{visibility:hidden}
+.auth-layer{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 15% 0%,#294a68 0,#10243d 48%,#091522 100%);overflow:auto}
+.auth-card{width:100%;max-width:410px;background:#fff;border:1px solid #ffffff50;border-radius:24px;padding:25px 22px;box-shadow:0 22px 65px #0005}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.auth-brand-mark{width:46px;height:46px;border-radius:14px;background:#f28b32;color:#10243d;display:grid;place-items:center;font-size:22px;font-weight:950}
+.auth-brand strong{font-size:20px;color:#10243d}
+.auth-brand small{display:block;color:#8491a1;font-size:9px;letter-spacing:1.4px;margin-top:3px}
+.auth-card h1{font-size:22px;color:#10243d;margin:0 0 6px}
+.auth-subtitle{font-size:12px;color:#77869a;margin:0 0 22px;line-height:1.5}
+.auth-field{margin:0 0 13px}
+.auth-field label{display:block;font-size:11px;font-weight:750;color:#405168;margin:0 0 6px}
+.auth-field input{width:100%;border:1px solid #dce4ec;border-radius:12px;background:#fbfcfe;padding:13px 14px;color:#182638;font-size:14px;outline:none}
+.auth-field input:focus{border-color:#7398c2;box-shadow:0 0 0 3px #3979c81a}
+.auth-phone{display:flex;gap:8px}
+.auth-phone span{padding:13px 12px;background:#edf3fa;border:1px solid #dce4ec;border-radius:12px;color:#405168;font-size:13px;font-weight:750}
+.auth-phone input{flex:1;min-width:0}
+.auth-submit{width:100%;border:0;border-radius:12px;padding:14px;background:#f28b32;color:#2d241c;font-weight:850;font-size:13px;margin-top:6px}
+.auth-switch{text-align:center;font-size:12px;color:#77869a;margin:17px 0 0}
+.auth-switch button{border:0;background:none;color:#d87520;font-weight:850;padding:4px}
+.auth-error{display:none;border-radius:10px;background:#fff0f0;color:#b33b3b;font-size:11px;padding:10px 12px;margin:0 0 12px;line-height:1.5}
+.auth-error.show{display:block}
+.auth-otp{display:none}
+.auth-otp.show{display:block}
+.auth-note{font-size:10px;line-height:1.5;color:#8b98a8;text-align:center;margin:16px 0 0}
+.profile-auth-details{font-size:11px;color:#77869a;margin-top:4px}
+@media(max-width:480px){.auth-layer{padding:15px}.auth-card{padding:22px 18px}}
+
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
-<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
+<body class="auth-check">
+<div class="auth-layer" id="authLayer">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="auth-brand-mark">R</div><div><strong>RFI PRO</strong><small>SITE INSPECTION MANAGER</small></div></div>
+  <h1 id="authTitle">Welcome Back</h1><p class="auth-subtitle" id="authSubtitle">Login to continue to your site workspace.</p>
+  <div class="auth-error" id="authError" role="alert"></div>
+  <form id="authForm">
+   <div class="auth-field" id="authNameField" hidden><label for="authName">Full Name</label><input id="authName" type="text" autocomplete="name" placeholder="Enter your name" maxlength="80"></div>
+   <div class="auth-field"><label for="authPhone">Phone Number</label><div class="auth-phone"><span>+91</span><input id="authPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10" required></div></div>
+   <div class="auth-field" id="authPasswordField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password" minlength="8" required></div>
+   <div class="auth-field auth-otp" id="authOtpField"><label for="authOtp">SMS Verification Code</label><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code" maxlength="6"></div>
+   <button class="auth-submit" id="authSubmit" type="submit">Login</button>
+  </form>
+  <p class="auth-switch" id="authSwitch">New user? <button type="button" onclick="setAuthMode('signup')">Create Account</button></p>
+  <p class="auth-note">Your account is protected by secure phone and password authentication.</p>
+ </div>
+</div>
 <div class="app">
 
 <main class="content">
@@ -364,9 +409,9 @@ body.nav-on-inner .bottomnav{display:flex!important}
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=faces" alt="Safety Officer"><div class="contact-info"><strong>Staff Name</strong><span>Safety Officer</span></div><div class="contact-actions"><a href="#" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div></div></section>
 <section class="screen" id="about"><div class="page-title">About</div><p class="page-desc">Company and project overview.</p><div class="about-copy"><p><strong>Company Name:</strong> [Company name yahan add hoga].</p><p><strong>Project Name:</strong> [Project name yahan add hoga].</p><p><strong>Client Details:</strong> [Client name aur project details yahan add honge].</p><p><strong>Consultant & Contractor:</strong> [Consultant aur contractor details yahan add hongi].</p><p><strong>Project Location:</strong> [Project location yahan add hogi].</p></div><div class="developer-credit">Designed & Developed by<br><strong>RFI Pro Development Team</strong></div></section><section class="screen" id="profile">
  <div class="page-title">Profile & Settings</div><p class="page-desc">Your account and app preferences.</p>
- <div class="profile-card"><div class="profile-icon" id="profileInitials">ST</div><div><div class="profile-name" id="profileDisplayName">Site Team Member</div><div class="profile-role">Site Engineer</div></div></div><div class="form-card"><div class="field"><label>Your Name</label><input id="profileNameInput" placeholder="Enter your name" value=""></div><button class="primary orange" style="margin-top:10px" onclick="saveProfileName()">Save Profile</button></div>
+ <div class="profile-card"><div class="profile-icon" id="profileInitials">ST</div><div><div class="profile-name" id="profileDisplayName">Site Team Member</div><div class="profile-role">Site Engineer</div><div class="profile-auth-details" id="profileRolePhone"></div></div></div><div class="form-card"><div class="field"><label>Your Name</label><input id="profileNameInput" placeholder="Enter your name" value=""></div><button class="primary orange" style="margin-top:10px" onclick="saveProfileName()">Save Profile</button></div>
  <div class="form-card" style="margin-top:15px"><h3>Manage RFI Status</h3><p class="muted" style="margin:5px 0 12px">Yahan se Process RFI ko Closed kar sakte hain.</p><div id="profileRfiList"></div></div><div class="form-card" style="margin-top:15px"><h3>App Settings</h3><div class="setting"><span>Project workspace</span><strong>Project Site</strong></div><div class="setting"><span>App version</span><strong>0.1.0 Preview</strong></div><div class="setting"><span>Data connection</span><strong style="color:#b66a1c">Not connected</strong></div></div>
- <div class="form-card"><h3>About RFI Pro</h3><p class="muted" style="line-height:1.7">A simple, professional way to raise, track and manage construction site inspection requests. Backend sync and staff accounts will be connected in the next development step.</p></div>
+ <div class="form-card"><h3>Account</h3><button class="secondary" type="button" onclick="logoutRfi()" style="width:100%">Logout</button></div><div class="form-card"><h3>About RFI Pro</h3><p class="muted" style="line-height:1.7">A simple, professional way to raise, track and manage construction site inspection requests. Backend sync and staff accounts will be connected in the next development step.</p></div>
 </section>
 </main>
 <nav class="bottomnav"><div class="navinner">
@@ -384,10 +429,72 @@ const demo=[
  {id:"RFI-2026-0010",date:"2026-12-24",project:"Utility Block",location:"East side · Ch. 120",desc:"PCC bed inspection",status:"Pending"},
  {id:"RFI-2026-0009",date:"2026-12-23",project:"Main Building",location:"Block C · Ground",desc:"Excavation level inspection",status:"Process"}
 ];
-let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=(()=>{try{return JSON.parse(localStorage.getItem('rfi_records')||'null')||[...demo]}catch(e){return [...demo]}})();let seq=13;
+let currentStaffName='';demo.forEach(r=>r.createdBy='Safat Ali');let rfis=(()=>{try{return JSON.parse(localStorage.getItem('rfi_records')||'null')||[...demo]}catch(e){return [...demo]}})();let seq=13;
 rfis.forEach(r=>{if(r.status!=='Process'&&r.status!=='Closed')r.status=r.status==='Approved'?'Closed':'Process';});
 const $=id=>document.getElementById(id);
-function saveProfileName(){const v=$('profileNameInput').value.trim();if(!v){toast('Enter your name first.');return;}currentStaffName=v;localStorage.setItem('rfi_staff_name',v);$('profileDisplayName').textContent=v;$('profileInitials').textContent=v.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();toast('Profile updated.');}
+
+/* Supabase phone + password authentication */
+const SUPABASE_URL='https://dbptejblofhczciagezn.supabase.co';
+const SUPABASE_KEY='sb_publishable_igPVmSkS26ZHYTpUqUafkA_nLasVFgo';
+const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let authMode='login',pendingPhone='';
+function authMessage(message){const el=$('authError');el.textContent=message;el.classList.add('show');}
+function clearAuthMessage(){$('authError').textContent='';$('authError').classList.remove('show');}
+function setAuthMode(mode){
+ authMode=mode;clearAuthMessage();$('authOtpField').classList.remove('show');$('authNameField').hidden=mode!=='signup';
+ $('authTitle').textContent=mode==='signup'?'Create Your Account':'Welcome Back';
+ $('authSubtitle').textContent=mode==='signup'?'Enter your name, mobile number and password to register.':'Login with your registered mobile number and password.';
+ $('authSubmit').textContent=mode==='signup'?'Create Account':'Login';
+ $('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';
+ $('authSwitch').innerHTML=mode==='signup'?'Already have an account? <button type="button" onclick="setAuthMode(\'login\')">Login</button>':'New user? <button type="button" onclick="setAuthMode(\'signup\')">Create Account</button>';
+}
+function showAuthenticatedApp(user){
+ const name=(user.user_metadata&&user.user_metadata.full_name)||user.user_metadata?.name||'RFI User';
+ currentStaffName=name;document.body.classList.remove('auth-check');$('authLayer').style.display='none';
+ const profileName=$('profileDisplayName'),profileInitials=$('profileInitials'),nameInput=$('profileNameInput');
+ if(profileName)profileName.textContent=name;
+ if(profileInitials)profileInitials.textContent=name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ if(nameInput)nameInput.value=name;
+ const role=$('profileRolePhone');if(role)role.textContent=user.phone||'';
+}
+function showLoggedOut(){document.body.classList.add('auth-check');$('authLayer').style.display='flex';currentStaffName='';}
+async function handleAuthSubmit(event){
+ event.preventDefault();clearAuthMessage();
+ const phoneDigits=$('authPhone').value.replace(/\D/g,'');
+ const phone='+91'+phoneDigits;
+ const password=$('authPassword').value;
+ const btn=$('authSubmit');btn.disabled=true;btn.textContent='Please wait...';
+ try{
+  if(authMode==='verify'){
+   const token=$('authOtp').value.trim();
+   if(!/^\d{6}$/.test(token))throw new Error('Enter the 6-digit verification code.');
+   const {data,error}=await authClient.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+   if(error)throw error;
+   $('authOtpField').classList.remove('show');setAuthMode('login');
+   if(data.user)showAuthenticatedApp(data.user);
+   return;
+  }
+  if(!/^\d{10}$/.test(phoneDigits))throw new Error('Enter a valid 10-digit Indian mobile number.');
+  if(password.length<8)throw new Error('Password must be at least 8 characters.');
+  if(authMode==='signup'){
+   const name=$('authName').value.trim();if(name.length<2)throw new Error('Enter your full name.');
+   const {data,error}=await authClient.auth.signUp({phone,password,options:{data:{full_name:name},channel:'sms'}});
+   if(error)throw error;
+   if(data.session&&data.user){showAuthenticatedApp(data.user);return;}
+   pendingPhone=phone;authMode='verify';$('authOtpField').classList.add('show');$('authNameField').hidden=true;$('authPasswordField').hidden=true;$('authSubmit').textContent='Verify & Continue';$('authTitle').textContent='Verify Mobile Number';$('authSubtitle').textContent='Enter the 6-digit code sent to your mobile number.';$('authSwitch').textContent='Verification is required to activate your account.';return;
+  }
+  const {data,error}=await authClient.auth.signInWithPassword({phone,password});
+  if(error)throw error;
+  if(data.user)showAuthenticatedApp(data.user);
+ }catch(error){authMessage(error.message||'Authentication failed. Please try again.');}
+ finally{btn.disabled=false;if(authMode==='login')btn.textContent='Login';else if(authMode==='signup')btn.textContent='Create Account';else if(authMode==='verify')btn.textContent='Verify & Continue';}
+}
+$('authForm').addEventListener('submit',handleAuthSubmit);
+authClient.auth.onAuthStateChange((event,session)=>{if(session&&session.user)showAuthenticatedApp(session.user);else if(event==='SIGNED_OUT')showLoggedOut();});
+(async()=>{const {data,error}=await authClient.auth.getSession();if(!error&&data.session?.user)showAuthenticatedApp(data.session.user);else showLoggedOut();})();
+async function logoutRfi(){const {error}=await authClient.auth.signOut();if(error){toast(error.message);return;}showLoggedOut();setAuthMode('login');$('authPassword').value='';}
+
+function saveProfileName(){const v=$('profileNameInput').value.trim();if(!v){toast('Enter your name first.');return;}currentStaffName=v;authClient.auth.updateUser({data:{full_name:v}}).then(({error})=>{if(error)toast(error.message);});$('profileDisplayName').textContent=v;$('profileInitials').textContent=v.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();toast('Profile updated.');}
 function showScreen(name){if(name==='profile'){const p=$('profileNameInput');if(p)p.value=currentStaffName;$('profileDisplayName').textContent=currentStaffName;$('profileInitials').textContent=currentStaffName.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();renderProfileRfis();}if(name==='records')renderRecords();
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
