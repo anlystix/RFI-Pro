@@ -246,7 +246,7 @@ body.inner-page .content{padding-top:18px}
 /* Full-screen AI assistant with integrated back/title header */
 #assistant{padding:0!important}
 .chat-full-header{position:fixed;z-index:10002;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:17px;padding:0 16px;background:#202428;border-bottom:1px solid #343a40;box-shadow:0 3px 14px #0005;color:#f5a15c}
-.chat-full-header strong{font-size:17px;font-weight:800;color:#f4f5f6}
+.chat-full-header strong{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:800;color:#f4f5f6;white-space:nowrap}
 .chat-back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#f5a15c;font-size:14px;font-weight:800;padding:10px 4px}
 .chat-back span{font-size:23px;line-height:1}
 #assistant .chat-shell{position:fixed!important;z-index:10000;top:64px;left:0;right:0;bottom:0;width:100%;height:auto;min-height:0;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;background:#101214}
@@ -384,9 +384,10 @@ const demo=[
  {id:"RFI-2026-0009",date:"2026-12-23",project:"Main Building",location:"Block C · Ground",desc:"Excavation level inspection",status:"Process"}
 ];
 let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=(()=>{try{return JSON.parse(localStorage.getItem('rfi_records')||'null')||[...demo]}catch(e){return [...demo]}})();let seq=13;
+rfis.forEach(r=>{if(r.status!=='Process'&&r.status!=='Closed')r.status=r.status==='Approved'?'Closed':'Process';});
 const $=id=>document.getElementById(id);
 function saveProfileName(){const v=$('profileNameInput').value.trim();if(!v){toast('Enter your name first.');return;}currentStaffName=v;localStorage.setItem('rfi_staff_name',v);$('profileDisplayName').textContent=v;$('profileInitials').textContent=v.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();toast('Profile updated.');}
-function showScreen(name){
+function showScreen(name){if(name==='profile'){const p=$('profileNameInput');if(p)p.value=currentStaffName;$('profileDisplayName').textContent=currentStaffName;$('profileInitials').textContent=currentStaffName.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();}
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
   screen.classList.toggle('active',active);
@@ -469,7 +470,7 @@ function addRfiEntry(){rfiEntryCount++;const n=rfiEntryCount;const card=document
 rfiField('RFI No.','rfiNo','Enter RFI number')+
 rfiField('Date of Submission','submissionDate','','date')+
 rfiField('Date of Inspection','inspectionDate','','date')+
-rfiField('Time','time','','time')+
+rfiField('Time (AM / PM)','time','','time')+
 rfiField('Item','item','Enter item')+
 rfiField('Particular','particular','Description of activity')+
 rfiField('From','from','Chainage from')+
