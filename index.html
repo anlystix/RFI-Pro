@@ -436,7 +436,6 @@ updateCalcFields();loadEngineerNotes();renderDprList();renderDrawingList();rende
    if(!isField(e.target))return;
    fieldFocused=true;keyboardOpen=true;
    body.classList.add('keyboard-open');hide();
-   updateKeyboard();
  });
  document.addEventListener('focusout',e=>{
    if(!isField(e.target))return;
