@@ -103,8 +103,30 @@ body{background:var(--bg);color:var(--ink)}
 body.chat-view.nav-hidden .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}
 body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-events:auto}
 @media(min-width:650px){body{background:#101214}.bottomnav{background:#151719;border-color:#30353a}}
+
+.fixed-project-card{background:#1a1d20;border:1px solid #30353a;border-radius:16px;padding:14px;margin-bottom:15px;overflow:hidden}
+.fixed-title{font-size:11px;font-weight:850;letter-spacing:1px;color:#ffad68;margin-bottom:10px}
+.fixed-project-card>div:not(.fixed-title){display:grid;grid-template-columns:125px 1fr;gap:9px;padding:8px 0;border-top:1px solid #30353a;font-size:11px;line-height:1.55}
+.fixed-project-card b{color:#f2a05b}.fixed-project-card span{color:#e4e7e9}
+.rfi-entry-card{background:#1a1d20;border:1px solid #30353a;border-radius:16px;padding:15px;margin-bottom:12px}
+.rfi-entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.rfi-entry-head strong{color:#ffad68;font-size:13px}
+.rfi-entry-head button{border:0;background:#3a2420;color:#ff9b8d;border-radius:9px;padding:6px 9px;font-size:11px}
+.rfi-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.rfi-entry-grid .field.full{grid-column:1/-1}
+.rfi-entry-grid .field label{font-size:11px}
+.add-rfi-row,.generate-rfi{width:100%;margin:3px 0 10px}
+.generate-rfi{min-height:47px}
+.pdf-ready{margin-top:12px;padding:15px;border:1px solid #3d6c51;background:#17271e;border-radius:15px}
+.pdf-ready-title{font-weight:800;color:#78d69e;margin-bottom:10px}
+.pdf-ready-actions{display:flex;gap:8px;flex-wrap:wrap}.pdf-ready-actions button{flex:1}
+.generate-loading{display:flex;align-items:center;justify-content:center;gap:10px}
+.generate-spinner{width:17px;height:17px;border:2px solid #7d4a20;border-top-color:#171717;border-radius:50%;animation:rfispin .7s linear infinite}
+@keyframes rfispin{to{transform:rotate(360deg)}}
+@media(max-width:390px){.fixed-project-card>div:not(.fixed-title){grid-template-columns:105px 1fr}.rfi-entry-grid{grid-template-columns:1fr}.rfi-entry-grid .field.full{grid-column:auto}}
+@media print{@page{size:A4 landscape;margin:8mm}}
 </style>
-</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"><\/script></head>
 <body>
 <div class="app">
 
@@ -130,25 +152,18 @@ body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-
  <div class="footnote">RFI PRO · CONSTRUCTION SITE MANAGEMENT</div>
 </section>
 <section class="screen" id="create">
- <div class="page-title">Create New RFI</div><p class="page-desc">Enter inspection details to raise a request.</p>
- <form id="rfiForm">
-  <div class="form-card"><h3>Request Information</h3><div class="fields two">
-   <div class="field"><label>RFI Number</label><input id="rfiNumber" readonly></div>
-   <div class="field"><label>Request Date</label><input id="rfiDate" type="date" required></div>
-   <div class="field"><label>Project Name <span class="required">*</span></label><input id="project" placeholder="Enter project name" required></div>
-   <div class="field"><label>Location / Chainage <span class="required">*</span></label><input id="location" placeholder="e.g. Grid A-1 / Ch. 0+250" required></div>
-  </div></div>
-  <div class="form-card"><h3>Inspection Details</h3><div class="fields">
-   <div class="field"><label>Work Description <span class="required">*</span></label><textarea id="description" placeholder="Describe the work ready for inspection..." required></textarea></div>
-   <div class="field"><label>Inspection Requested For <span class="required">*</span></label><input id="inspection" placeholder="e.g. Reinforcement before concreting" required></div>
-   <div class="field"><label>Contractor / Agency</label><input id="contractor" placeholder="Enter contractor name"></div>
-  </div></div>
-  <div class="form-card"><h3>Site Coordination</h3><div class="fields two">
-   <div class="field"><label>Requested By</label><input id="requestedBy" placeholder="Engineer / Supervisor"></div>
-   <div class="field"><label>Preferred Inspection Time</label><input id="inspectionTime" type="time"></div>
-  </div></div>
-  <div class="form-actions"><button type="button" class="secondary" onclick="resetForm()">Clear form</button><button type="submit" class="primary orange">Save RFI →</button></div>
- </form>
+ <div class="page-title">Generate RFI Summary</div><p class="page-desc">Fill inspection details. Add another row when multiple RFIs are required.</p>
+ <div class="fixed-project-card"><div class="fixed-title">RFI SUMMARY · FIXED PROJECT DETAILS</div>
+  <div><b>Project</b><span>Construction of Major Bridge Across River Mindhola Connecting Surat District (Abhava) And Navsari District (Ubharat) having carriageway width of Four Lane in Greenfield Alignment (Design Ch. 6+102 to 6+842, Length: 0.740 Km) in the State of Gujarat on EPC mode under R&amp;B(O). (EPC/01 of 2022-23)</span></div>
+  <div><b>Client / Authority</b><span>Road &amp; Building Department, Gujarat</span></div>
+  <div><b>EPC Contractor</b><span>M/s Unique Construction</span></div>
+  <div><b>Authority's Engineer</b><span>M/s Chaitanya Projects Consultancy Pvt. Ltd. in Joint Venture with Geo Designs &amp; Research (P) Ltd.</span></div>
+  <div><b>Contractor</b><span>—</span></div>
+ </div>
+ <div id="rfiEntryRows"></div>
+ <button type="button" class="secondary add-rfi-row" onclick="addRfiEntry()">＋ Add another RFI (next Sr. No.)</button>
+ <button type="button" class="primary orange generate-rfi" id="generateRfiBtn" onclick="generateRfiPdf()">Generate PDF</button>
+ <div id="pdfReadyPanel" class="pdf-ready" hidden><div class="pdf-ready-title">Your RFI PDF is ready</div><div class="pdf-ready-actions"><button class="secondary" onclick="downloadRfiPdf()">Save PDF</button><button class="secondary" onclick="shareRfiPdf()">Share</button><button class="secondary" onclick="printRfiPdf()">Print</button></div></div>
 </section>
 <section class="screen" id="records">
  <div class="page-title">RFI Records</div><p class="page-desc">Search and review inspection requests.</p>
@@ -199,7 +214,39 @@ function updateStats(){$('totalCount').textContent=String(rfis.length).padStart(
 function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function sendChat(message){const q=String(message||'').trim();if(!q)return;const stream=$('chatStream');const user=document.createElement('div');user.className='chat-line user';user.textContent=q;stream.appendChild(user);let answer='Main abhi RFI aur site inspection ke common topics par guidance de sakta hoon. Apna question RFI process, inspection ya site quality se related poochhein.';const low=q.toLowerCase();if(low.includes('generat')||low.includes('process'))answer='RFI GENERATING PROCESS\\n1. Work complete karke inspection ke liye ready karein.\\n2. Approved drawing, specification aur ITP check karein.\\n3. Exact location/chainage aur activity verify karein.\\n4. Photos aur test reports attach karein.\\n5. RFI raise karke QA/QC ya consultant ko submit karein.\\n6. Inspection comments close karein aur approval record karein.';else if(low.includes('rule')||low.includes('best practice'))answer='RFI RULES & BEST PRACTICES\\n• Clear work description aur exact location likhein.\\n• Work cover karne se pehle inspection request karein.\\n• Latest approved drawings aur ITP follow karein.\\n• Supporting photos/reports attach karein.\\n• Approval ke bina next activity start na karein, jab tak project procedure allow na kare.';else if(low.includes('checklist')||low.includes('inspection'))answer='INSPECTION CHECKLIST\\n• Approved drawing and latest revision\\n• Dimensions, levels and alignment\\n• Material approvals and test reports\\n• Workmanship and cleanliness\\n• Safety/access arrangements\\n• Photos and supporting documents';else if(low.includes('site work')||low.includes('guidance'))answer='SITE WORK GUIDANCE\\nSupervisor aur QA/QC ke saath inspection coordinate karein. Method statement, ITP, approved drawing aur required test reports check karein. Koi issue mile to RFI raise karne se pehle rectify karein.';const ai=document.createElement('div');ai.className='chat-line ai';ai.textContent=answer;stream.appendChild(ai);stream.scrollTop=stream.scrollHeight;}
-$('rfiForm').addEventListener('submit',e=>{e.preventDefault();let r={id:$('rfiNumber').value,date:$('rfiDate').value,project:$('project').value.trim(),location:$('location').value.trim(),desc:$('description').value.trim(),status:'Pending',createdBy:currentStaffName};rfis.unshift(r);seq++;updateStats();renderRecent();resetForm();showScreen('records');toast('RFI saved in this preview. Cloud sync is not connected yet.')});
+
+let rfiEntryCount=0,latestRfiPdf=null,latestRfiPdfUrl=null;
+const fixedProject={project:"Construction of Major Bridge Across River Mindhola Connecting Surat District (Abhava) And Navsari District (Ubharat) having carriageway width of Four Lane in Greenfield Alignment (Design Ch. 6+102 to 6+842, Length: 0.740 Km) in the State of Gujarat on EPC mode under R&B(O). (EPC/01 of 2022-23)",client:"Road & Building Department, Gujarat",epc:"M/s Unique Construction",engineer:"M/s Chaitanya Projects Consultancy Pvt. Ltd. in Joint Venture with Geo Designs & Research (P) Ltd.",contractor:""};
+function rfiField(label,key,placeholder="",type="text",optional=false){return '<div class="field"><label>'+label+(optional?' <span class="muted">(Optional)</span>':' <span class="required">*</span>')+'</label><input data-key="'+key+'" type="'+type+'" placeholder="'+placeholder+'" '+(optional?'':'required')+'></div>'}
+function addRfiEntry(){rfiEntryCount++;const n=rfiEntryCount;const card=document.createElement('div');card.className='rfi-entry-card';card.dataset.entry=String(n);card.innerHTML='<div class="rfi-entry-head"><strong>SR. NO. '+n+'</strong>'+(n>1?'<button type="button" onclick="removeRfiEntry('+n+')">Remove</button>':'')+'</div><div class="rfi-entry-grid">'+
+rfiField('RFI No.','rfiNo','Enter RFI number')+
+rfiField('Date of Submission','submissionDate','','date')+
+rfiField('Date of Inspection','inspectionDate','','date')+
+rfiField('Time','time','','time')+
+rfiField('Item','item','Enter item')+
+rfiField('Particular','particular','Description of activity')+
+rfiField('From','from','Chainage from')+
+rfiField('To','to','Chainage to')+
+rfiField('Side','side','e.g. A1 Site')+
+rfiField('MCW / SR','mcw','Enter MCW / SR','text',true)+
+rfiField('Contact Person','contactPerson','Name of contact person')+
+rfiField('Contact Number','contactNumber','Contact number','tel')+
+'<div class="field full"><label>Remark <span class="muted">(Optional)</span></label><textarea data-key="remark" placeholder="Add remark if required"></textarea></div></div>';
+$('rfiEntryRows').appendChild(card);refreshEntryNumbers();}
+function removeRfiEntry(n){const el=document.querySelector('[data-entry="'+n+'"]');if(el)el.remove();refreshEntryNumbers();}
+function refreshEntryNumbers(){[...document.querySelectorAll('.rfi-entry-card')].forEach((el,i)=>{el.querySelector('.rfi-entry-head strong').textContent='SR. NO. '+(i+1);el.dataset.sr=String(i+1);});}
+function collectRfiEntries(){const cards=[...document.querySelectorAll('.rfi-entry-card')];let valid=true;const rows=cards.map((card,i)=>{const obj={sr:i+1};card.querySelectorAll('[data-key]').forEach(input=>{obj[input.dataset.key]=input.value.trim();if(input.required&&!input.value.trim()){input.reportValidity();valid=false;}});return obj;});return valid?rows:null;}
+function pdfCell(doc,label,value,x,y,w){doc.setFont('helvetica','bold');doc.text(label,x+2,y+5);doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(value||'-',w-38);doc.text(lines,x+35,y+5);doc.rect(x,y,w,Math.max(8,lines.length*4.5+3));}
+function buildRfiPdf(rows){const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const W=297;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('RFI Summary',W/2,11,{align:'center'});doc.setFontSize(8);let y=14;
+const projectLines=doc.splitTextToSize(fixedProject.project,250);doc.rect(4,y,289,Math.max(12,projectLines.length*4+4));doc.setFont('helvetica','bold');doc.text('Project',6,y+5);doc.setFont('helvetica','normal');doc.text(projectLines,40,y+5);y+=Math.max(12,projectLines.length*4+4);
+[['Client / Authority',fixedProject.client],['EPC Contractor',fixedProject.epc],["Authority's Engineer",fixedProject.engineer],['Contractor',fixedProject.contractor||'-']].forEach(([a,b])=>{doc.rect(4,y,289,7);doc.setFont('helvetica','bold');doc.text(a,6,y+4.8);doc.setFont('helvetica','normal');doc.text(b,40,y+4.8);y+=7;});
+const body=rows.map(r=>[r.sr,r.rfiNo,r.submissionDate,r.inspectionDate,r.time,r.item,r.particular,r.from,r.to,r.side,r.mcw,r.contactPerson,r.contactNumber,r.remark]);
+doc.autoTable({startY:y+4,head:[['Sr. No.','RFI No.','Date of Submission','Date of Inspection','Time','Item','Particular','From','To','Side','MCW / SR','Contact Person','Contact Number','Remark']],body,theme:'grid',styles:{font:'helvetica',fontSize:6.5,cellPadding:2,overflow:'linebreak',valign:'middle',lineColor:[45,45,45],lineWidth:.15},headStyles:{fillColor:[245,245,245],textColor:[20,20,20],fontStyle:'bold',halign:'center'},columnStyles:{0:{cellWidth:10},1:{cellWidth:22},2:{cellWidth:23},3:{cellWidth:23},4:{cellWidth:15},5:{cellWidth:22},6:{cellWidth:45},7:{cellWidth:13},8:{cellWidth:13},9:{cellWidth:16},10:{cellWidth:17},11:{cellWidth:24},12:{cellWidth:22},13:{cellWidth:'auto'}},margin:{left:4,right:4},rowPageBreak:'avoid'});return doc;}
+function generateRfiPdf(){const rows=collectRfiEntries();if(!rows)return;if(!rows.length){toast('Add at least one RFI entry.');return;}const btn=$('generateRfiBtn');btn.disabled=true;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... 3</span>';let count=3;const timer=setInterval(()=>{count--;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... '+count+'</span>';if(count<=0){clearInterval(timer);try{latestRfiPdf=buildRfiPdf(rows);latestRfiPdfUrl=latestRfiPdf.output('bloburl');$('pdfReadyPanel').hidden=false;toast('PDF generated successfully.');}catch(err){console.error(err);toast('PDF library load nahi hui. Internet connection check karein.');}btn.disabled=false;btn.textContent='Generate PDF';}},1000);}
+function downloadRfiPdf(){if(!latestRfiPdf)return;latestRfiPdf.save('RFI-Summary-'+Date.now()+'.pdf');}
+async function shareRfiPdf(){if(!latestRfiPdf)return;const blob=latestRfiPdf.output('blob');const file=new File([blob],'RFI-Summary.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'RFI Summary'});}catch(e){}}else{downloadRfiPdf();toast('PDF saved. Share it from your downloads.');}}
+function printRfiPdf(){if(!latestRfiPdf)return;const url=latestRfiPdf.output('bloburl');const win=window.open(url,'_blank');if(win){win.addEventListener('load',()=>win.print());}else toast('Allow pop-ups to print the PDF.');}
+addRfiEntry();
 initForm();renderRecent();renderRecords();updateStats();document.body.classList.add('home-view');
 let lastScrollY=window.scrollY;let scrollTick=false;window.addEventListener('scroll',()=>{if(!document.body.classList.contains('chat-view'))return;if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const y=window.scrollY,delta=y-lastScrollY;if(Math.abs(delta)>5){if(delta>0&&y>35){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible')}else if(delta<0){document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible')}}lastScrollY=y;scrollTick=false;});},{passive:true});
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
