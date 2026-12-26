@@ -125,6 +125,40 @@ body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-
 @keyframes rfispin{to{transform:rotate(360deg)}}
 @media(max-width:390px){.fixed-project-card>div:not(.fixed-title){grid-template-columns:105px 1fr}.rfi-entry-grid{grid-template-columns:1fr}.rfi-entry-grid .field.full{grid-column:auto}}
 @media print{@page{size:A4 landscape;margin:8mm}}
+
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 22px}
+.feature-tile{position:relative;min-height:142px;text-align:left;border:1px solid #34383c;border-radius:19px;padding:15px;background:linear-gradient(145deg,#202326,#17191b);color:#f3f4f5;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:0 9px 22px #0005;transition:transform .2s,border-color .2s,box-shadow .2s}
+.feature-tile:active{transform:scale(.97)}
+.feature-tile:hover{border-color:#b96c2e;box-shadow:0 10px 25px #f28b3218}
+.feature-tile.feature-rfi{background:linear-gradient(145deg,#583316,#2b2018);border-color:#99551f}
+.feature-icon{width:39px;height:39px;border-radius:13px;background:#302a24;color:#ffad68;display:grid;place-items:center;font-size:21px}
+.feature-rfi .feature-icon{background:#f28b32;color:#1b1713}
+.feature-tile strong{font-size:14px;font-weight:800}
+.feature-tile small{font-size:10px;line-height:1.4;color:#aeb4ba}
+.feature-arrow{position:absolute;right:14px;top:16px;color:#b4bbc1;font-size:17px}
+.module-note{background:#24282c;border:1px solid #3b4147;border-radius:14px;padding:13px;color:#c3c9ce;font-size:11px;line-height:1.65;margin:14px 0}
+.module-admin{display:flex;flex-direction:column;gap:10px;background:#1a1d20;border:1px solid #383e44;border-radius:16px;padding:15px;margin:14px 0}
+.module-admin strong{font-size:13px;color:#ffad68}
+.module-admin input{width:100%;color:#dce1e5;font-size:11px}
+.module-admin small{font-size:10px;line-height:1.5;color:#9ba4ac}
+.file-list,.note-list{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+.file-item,.note-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1c2023;border:1px solid #353b40;border-radius:13px;padding:12px;color:#e8ebed;font-size:12px}
+.file-item a{color:#ffad68;text-decoration:none;font-weight:700;white-space:nowrap}
+.calc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+.calc-fields .field label{color:#c6cbd0}
+.calc-action{width:100%;margin-top:16px}
+.calc-result{margin-top:15px;border:1px solid #6b482c;background:#302317;border-radius:15px;padding:16px;color:#ffe1c4}
+.calc-result strong{display:block;font-size:24px;margin:5px 0;color:#ffad68}
+.calc-result small{color:#d0b69f;line-height:1.5}
+.note-item{display:block}
+.note-item strong{display:block;color:#ffad68;margin-bottom:6px}
+.note-item p{margin:0;color:#c4cbd0;white-space:pre-wrap;line-height:1.6;font-size:12px}
+.empty-report{min-height:230px;border:1px dashed #50565c;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:#aeb5bc;gap:10px}
+.empty-report span{font-size:32px;color:#ffad68}
+.empty-report strong{color:#f1f2f3;font-size:15px}
+.empty-report small{max-width:250px;line-height:1.6}
+@media(min-width:650px){.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature-tile{min-height:155px}}
+@media(max-width:360px){.calc-fields{grid-template-columns:1fr}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
@@ -140,13 +174,14 @@ body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-
   <div class="slider-caption"><span>ACTIVE PROJECT</span><strong>Project Site</strong></div><div class="slider-dots"><i class="on"></i><i></i><i></i></div>
  </div>
  <div class="sectionhead"><h2>RFI Overview</h2><span class="muted" id="today"></span></div>
- <div class="stats">
-  <div class="stat"><div class="stat-top"><span class="muted">All requests</span><span class="stat-icon">▤</span></div><div class="stat-num" id="totalCount">12</div><div class="stat-label">Total RFIs raised</div></div>
-  <div class="stat pending"><div class="stat-top"><span class="muted">Awaiting action</span><span class="stat-icon">◷</span></div><div class="stat-num" id="pendingCount">05</div><div class="stat-label">Pending inspection</div></div>
-  <div class="stat approved"><div class="stat-top"><span class="muted">Completed</span><span class="stat-icon">✓</span></div><div class="stat-num" id="approvedCount">06</div><div class="stat-label">Approved requests</div></div>
-  <div class="stat rejected"><div class="stat-top"><span class="muted">Need attention</span><span class="stat-icon">!</span></div><div class="stat-num" id="rejectedCount">01</div><div class="stat-label">Rejected requests</div></div>
+ <div class="feature-grid">
+ <button class="feature-tile feature-rfi" onclick="openRfiArea()"><span class="feature-icon">▤</span><strong>RFI Generate</strong><small>Create inspection request &amp; PDF</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('dpr')"><span class="feature-icon">▥</span><strong>DPR View</strong><small>Daily progress &amp; delay reports</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('drawings')"><span class="feature-icon">▧</span><strong>Drawings</strong><small>Project drawings and PDFs</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('calculator')"><span class="feature-icon">⌗</span><strong>Calculator</strong><small>Construction material calculator</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('notes')"><span class="feature-icon">✎</span><strong>Engineer Notes</strong><small>Personal site notes &amp; follow-ups</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('reports')"><span class="feature-icon">▤</span><strong>Reports</strong><small>Project reports and summaries</small><span class="feature-arrow">↗</span></button>
  </div>
- <div class="quick"><div><h3>Manage site inspections</h3><p>Open RFI records and track inspection progress.</p></div><button class="primary" onclick="openRfiArea()">Open RFI →</button></div>
  <div class="sectionhead"><h2>Recent RFI Activity</h2><button class="secondary" onclick="showScreen('records')" style="padding:7px 10px">View all →</button></div>
  <div class="recent" id="recentList"></div>
  <div class="footnote">RFI PRO · CONSTRUCTION SITE MANAGEMENT</div>
@@ -171,6 +206,38 @@ body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-
  <div class="recent" id="recordsList"></div>
 </section>
 
+<section class="screen" id="dpr">
+ <div class="page-title">DPR View</div><p class="page-desc">Daily Progress Reports and delay updates uploaded by the project admin.</p>
+ <div class="module-note">DPR documents will appear here after admin upload. Shared team access requires the Supabase storage connection.</div>
+ <div class="module-admin"><strong>Admin · Upload DPR</strong><input id="dprUpload" type="file" accept=".pdf,.xlsx,.xls,.doc,.docx,image/*" multiple><button class="primary orange" onclick="addLocalFiles('dprUpload','dprFileList')">Add files to this device</button><small>Preview only: these files are stored in this browser, not shared with other staff yet.</small></div>
+ <div class="file-list" id="dprFileList"></div>
+</section>
+<section class="screen" id="drawings">
+ <div class="page-title">Project Drawings</div><p class="page-desc">View project drawings and approved PDF revisions.</p>
+ <div class="module-note">Admin-uploaded drawings will be listed here for the site team.</div>
+ <div class="module-admin"><strong>Admin · Upload Drawing</strong><input id="drawingUpload" type="file" accept=".pdf,image/*" multiple><button class="primary orange" onclick="addLocalFiles('drawingUpload','drawingFileList')">Add files to this device</button><small>Preview only: files remain on this device until shared cloud storage is connected.</small></div>
+ <div class="file-list" id="drawingFileList"></div>
+</section>
+<section class="screen" id="calculator">
+ <div class="page-title">Construction Calculator</div><p class="page-desc">Calculate common site material weight and concrete volume.</p>
+ <div class="form-card">
+  <div class="field"><label>Material / Calculation</label><select id="calcMaterial" onchange="updateCalcFields()"><option value="tmt">TMT Bar</option><option value="plate">MS Plate</option><option value="ismb">ISMB / Structural Steel</option><option value="pipe">MS Pipe / Pile (Hollow)</option><option value="solid">Solid Round Bar</option><option value="concrete">Concrete Volume</option><option value="brick">Brickwork Volume</option></select></div>
+  <div id="calcFields" class="calc-fields"></div>
+  <button class="primary orange calc-action" onclick="calculateMaterial()">Calculate</button>
+  <div class="calc-result" id="calcResult" hidden></div>
+ </div>
+ <div class="module-note">Steel density assumed: 7,850 kg/m³. TMT weight uses d²/162 kg per metre. Verify final quantities against approved specifications and supplier section tables.</div>
+</section>
+<section class="screen" id="notes">
+ <div class="page-title">Engineer Notes</div><p class="page-desc">Record site observations, reminders and follow-up points.</p>
+ <div class="form-card"><div class="field"><label>Note title</label><input id="noteTitle" placeholder="e.g. Pier P2 reinforcement follow-up"></div><div class="field" style="margin-top:12px"><label>Note details</label><textarea id="noteBody" placeholder="Write your site note, observation, action required, responsible person..."></textarea></div><button class="primary orange" style="width:100%;margin-top:12px" onclick="saveEngineerNote()">Save Note</button></div>
+ <div class="note-list" id="engineerNoteList"></div>
+ <div class="module-note">Notes are currently saved in this browser only. Cloud sync and staff-wise access will be added with login/backend.</div>
+</section>
+<section class="screen" id="reports">
+ <div class="page-title">Project Reports</div><p class="page-desc">Central place for project summaries and reports.</p>
+ <div class="empty-report"><span>▤</span><strong>No reports available yet</strong><small>Reports section is ready. Project reports and analytics will be added here in the next phase.</small></div>
+</section>
 <section class="screen" id="assistant"><div class="page-title">AI Chat</div><p class="page-desc">Ask questions about RFI and site inspections.</p><div class="chat-shell"><div class="chat-top">RFI Pro Assistant · Online help</div><div class="chat-stream" id="chatStream"><div class="chat-line ai">Hello! Main RFI Pro Assistant hoon. RFI process, inspection checklist aur site work ke baare mein pooch sakte hain.</div></div><div class="chat-options"><button onclick="sendChat('RFI Generating Process')">RFI Generating Process</button><button onclick="sendChat('RFI Rules & Best Practices')">RFI Rules</button><button onclick="sendChat('Inspection Checklist')">Inspection Checklist</button><button onclick="sendChat('Site Work Guidance')">Site Work Guidance</button></div><form class="chat-compose" onsubmit="event.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''"><input id="chatInput" placeholder="Type a message..." autocomplete="off"><button type="submit" aria-label="Send">➤</button></form></div><p class="muted" style="margin:10px 3px">Note: Abhi quick guidance/chat demo hai. Live AI connection backend setup ke baad hoga.</p></section>
 <section class="screen" id="contacts"><div class="page-title">Staff Contacts</div><p class="page-desc">Project team directory and quick contact.</p><div class="contact-list">
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=160&h=160&fit=crop&crop=faces" alt="Project Manager"><div class="contact-info"><strong>Staff Name</strong><span>Project Manager</span></div><div class="contact-actions"><a href="#" aria-label="Call unavailable" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" aria-label="WhatsApp unavailable" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div>
@@ -215,6 +282,26 @@ function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function sendChat(message){const q=String(message||'').trim();if(!q)return;const stream=$('chatStream');const user=document.createElement('div');user.className='chat-line user';user.textContent=q;stream.appendChild(user);let answer='Main abhi RFI aur site inspection ke common topics par guidance de sakta hoon. Apna question RFI process, inspection ya site quality se related poochhein.';const low=q.toLowerCase();if(low.includes('generat')||low.includes('process'))answer='RFI GENERATING PROCESS\\n1. Work complete karke inspection ke liye ready karein.\\n2. Approved drawing, specification aur ITP check karein.\\n3. Exact location/chainage aur activity verify karein.\\n4. Photos aur test reports attach karein.\\n5. RFI raise karke QA/QC ya consultant ko submit karein.\\n6. Inspection comments close karein aur approval record karein.';else if(low.includes('rule')||low.includes('best practice'))answer='RFI RULES & BEST PRACTICES\\n• Clear work description aur exact location likhein.\\n• Work cover karne se pehle inspection request karein.\\n• Latest approved drawings aur ITP follow karein.\\n• Supporting photos/reports attach karein.\\n• Approval ke bina next activity start na karein, jab tak project procedure allow na kare.';else if(low.includes('checklist')||low.includes('inspection'))answer='INSPECTION CHECKLIST\\n• Approved drawing and latest revision\\n• Dimensions, levels and alignment\\n• Material approvals and test reports\\n• Workmanship and cleanliness\\n• Safety/access arrangements\\n• Photos and supporting documents';else if(low.includes('site work')||low.includes('guidance'))answer='SITE WORK GUIDANCE\\nSupervisor aur QA/QC ke saath inspection coordinate karein. Method statement, ITP, approved drawing aur required test reports check karein. Koi issue mile to RFI raise karne se pehle rectify karein.';const ai=document.createElement('div');ai.className='chat-line ai';ai.textContent=answer;stream.appendChild(ai);stream.scrollTop=stream.scrollHeight;}
 
+
+// Feature modules: browser-local prototype until Supabase storage/auth is connected.
+function addLocalFiles(inputId,listId){const input=$(inputId),list=$(listId);if(!input||!input.files.length){toast('Please select a file first.');return;}[...input.files].forEach(file=>{const url=URL.createObjectURL(file);const item=document.createElement('div');item.className='file-item';const name=document.createElement('span');name.textContent=file.name;const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=file.type==='application/pdf'?'Open PDF':'View file';item.append(name,link);list.appendChild(item);});input.value='';toast('File added on this device only.');}
+const calcField=(label,id,unit,placeholder='0')=>'<div class="field"><label>'+label+' ('+unit+')</label><input id="'+id+'" type="number" min="0" step="any" placeholder="'+placeholder+'"></div>';
+function updateCalcFields(){const type=$('calcMaterial').value,box=$('calcFields');let html='';if(type==='tmt'||type==='solid'){html=calcField('Diameter','calcDia','mm')+calcField('Total length','calcLength','m');if(type==='tmt')html+=calcField('Number of bars','calcQty','Nos','1');}
+else if(type==='plate')html=calcField('Length','calcLength','mm')+calcField('Width','calcWidth','mm')+calcField('Thickness','calcThick','mm')+calcField('Number of plates','calcQty','Nos','1');
+else if(type==='ismb')html='<div class="field"><label>Section size</label><select id="calcSection"><option value="11.5">ISMB 100 · 11.5 kg/m</option><option value="14.2">ISMB 125 · 14.2 kg/m</option><option value=" ದ">Select</option><option value="19.3">ISMB 150 · 19.3 kg/m</option><option value="25.4">ISMB 200 · 25.4 kg/m</option><option value="37.3">ISMB 250 · 37.3 kg/m</option><option value="49.9">ISMB 300 · 49.9 kg/m</option><option value="61.6">ISMB 350 · 61.6 kg/m</option><option value="직">Select another size manually</option></select></div>'+calcField('Length','calcLength','m')+calcField('Number of sections','calcQty','Nos','1');
+else if(type==='pipe')html=calcField('Outer diameter','calcOD','mm')+calcField('Inner diameter','calcID','mm')+calcField('Length','calcLength','m')+calcField('Number of piles','calcQty','Nos','1');
+else html=calcField('Length','calcLength','m')+calcField('Width','calcWidth','m')+calcField('Height / Thickness','calcHeight','m')+calcField('Quantity','calcQty','Nos','1');box.innerHTML=html;$('calcResult').hidden=true;}
+function calculateMaterial(){const v=id=>Number($(id)?.value||0),type=$('calcMaterial').value;let result=0,unit='kg',detail='';if(type==='tmt'){if(!v('calcDia')||!v('calcLength')||!v('calcQty'))return toast('Fill all dimensions and quantity.');result=(v('calcDia')**2/162)*v('calcLength')*v('calcQty');detail='Estimated steel weight using d²/162 kg per metre.';}
+else if(type==='solid'){if(!v('calcDia')||!v('calcLength'))return toast('Enter diameter and length.');result=(Math.PI/4*v('calcDia')**2*1e-6*7850)*v('calcLength');detail='Solid round bar weight based on steel density 7,850 kg/m³.';}
+else if(type==='plate'){if(!v('calcLength')||!v('calcWidth')||!v('calcThick'))return toast('Enter length, width and thickness.');result=v('calcLength')*v('calcWidth')*v('calcThick')*7.85e-6*v('calcQty');detail='MS plate weight using 7.85 × 10⁻⁶ kg/mm³.';}
+else if(type==='ismb'){if(!v('calcLength'))return toast('Enter section length.');result=v('calcSection')*v('calcLength')*v('calcQty');detail='Approximate weight from selected standard section mass per metre. Confirm section table.';}
+else if(type==='pipe'){if(!v('calcOD')||!v('calcID')||!v('calcLength')||v('calcOD')<=v('calcID'))return toast('Enter valid diameters (outer must exceed inner).');result=Math.PI/4*(v('calcOD')**2-v('calcID')**2)*1e-6*7850*v('calcLength')*v('calcQty');detail='Hollow circular steel section weight using 7,850 kg/m³.';}
+else{if(!v('calcLength')||!v('calcWidth')||!v('calcHeight'))return toast('Enter all dimensions.');result=v('calcLength')*v('calcWidth')*v('calcHeight')*v('calcQty');unit='m³';detail=type==='concrete'?'Concrete volume in cubic metres.':'Brickwork volume in cubic metres; deduct openings and apply project wastage separately.';}
+$('calcResult').innerHTML='<span>Calculated '+(unit==='kg'?'material weight':'volume')+'</span><strong>'+result.toLocaleString('en-IN',{maximumFractionDigits:3})+' '+unit+'</strong><small>'+detail+'</small>';$('calcResult').hidden=false;}
+function loadEngineerNotes(){const notes=JSON.parse(localStorage.getItem('rfi_engineer_notes')||'[]');$('engineerNoteList').innerHTML=notes.length?notes.map(n=>'<article class="note-item"><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.body)+'</p></article>').join(''):'<div class="empty">No notes saved yet.</div>';}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function saveEngineerNote(){const title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title||!body)return toast('Enter a title and note details.');const notes=JSON.parse(localStorage.getItem('rfi_engineer_notes')||'[]');notes.unshift({title,body,date:new Date().toISOString()});localStorage.setItem('rfi_engineer_notes',JSON.stringify(notes));$('noteTitle').value='';$('noteBody').value='';loadEngineerNotes();toast('Note saved on this device.');}
+
 let rfiEntryCount=0,latestRfiPdf=null,latestRfiPdfUrl=null;
 const fixedProject={project:"Construction of Major Bridge Across River Mindhola Connecting Surat District (Abhava) And Navsari District (Ubharat) having carriageway width of Four Lane in Greenfield Alignment (Design Ch. 6+102 to 6+842, Length: 0.740 Km) in the State of Gujarat on EPC mode under R&B(O). (EPC/01 of 2022-23)",client:"Road & Building Department, Gujarat",epc:"M/s Unique Construction",engineer:"M/s Chaitanya Projects Consultancy Pvt. Ltd. in Joint Venture with Geo Designs & Research (P) Ltd.",contractor:""};
 function rfiField(label,key,placeholder="",type="text",optional=false){return '<div class="field"><label>'+label+(optional?' <span class="muted">(Optional)</span>':' <span class="required">*</span>')+'</label><input data-key="'+key+'" type="'+type+'" placeholder="'+placeholder+'" '+(optional?'':'required')+'></div>'}
@@ -247,7 +334,7 @@ function downloadRfiPdf(){if(!latestRfiPdf)return;latestRfiPdf.save('RFI-Summary
 async function shareRfiPdf(){if(!latestRfiPdf)return;const blob=latestRfiPdf.output('blob');const file=new File([blob],'RFI-Summary.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'RFI Summary'});}catch(e){}}else{downloadRfiPdf();toast('PDF saved. Share it from your downloads.');}}
 function printRfiPdf(){if(!latestRfiPdf)return;const url=latestRfiPdf.output('bloburl');const win=window.open(url,'_blank');if(win){win.addEventListener('load',()=>win.print());}else toast('Allow pop-ups to print the PDF.');}
 addRfiEntry();
-renderRecent();renderRecords();updateStats();document.body.classList.add('home-view');
+updateCalcFields();loadEngineerNotes();renderRecent();renderRecords();updateStats();document.body.classList.add('home-view');
 let lastScrollY=window.scrollY;let scrollTick=false;window.addEventListener('scroll',()=>{if(!document.body.classList.contains('chat-view'))return;if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const y=window.scrollY,delta=y-lastScrollY;if(Math.abs(delta)>5){if(delta>0&&y>35){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible')}else if(delta<0){document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible')}}lastScrollY=y;scrollTick=false;});},{passive:true});
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
 </script>
