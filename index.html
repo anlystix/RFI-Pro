@@ -227,7 +227,22 @@ body.chat-view #assistant .chat-compose{padding-bottom:calc(10px + env(safe-area
  body.chat-view .bottomnav{z-index:9999!important}
  body.chat-view #assistant .chat-stream{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
  body.keyboard-open{padding-bottom:0!important}
-}</style>
+}
+/* Inner screens use a simple top-left back control; bottom tabs stay on Home only. */
+.screen-back{
+ display:inline-flex;align-items:center;gap:9px;
+ min-height:42px;margin:0 0 17px;padding:9px 15px;
+ border:1px solid #41474d;border-radius:12px;
+ background:#24282c;color:#f5a15c;font-size:13px;font-weight:800;
+ box-shadow:0 5px 14px #0003;
+}
+.screen-back span{font-size:21px;line-height:1}
+.screen-back:active{transform:scale(.97)}
+body.inner-page .bottomnav{display:none!important}
+body.inner-page{padding-bottom:24px!important}
+body.inner-page .content{padding-top:18px}
+
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
 <div class="app">
@@ -334,7 +349,30 @@ const demo=[
 ];
 let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=[...demo];let seq=13;
 const $=id=>document.getElementById(id);
-function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');document.body.classList.toggle('chat-view',name==='assistant');document.body.classList.remove('nav-hidden');if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
+function showScreen(name){
+ document.querySelectorAll('.screen').forEach(screen=>{
+  const active=screen.id===name;
+  screen.classList.toggle('active',active);
+  if(active&&name!=='home'){
+   let back=screen.querySelector(':scope > .screen-back');
+   if(!back){
+    back=document.createElement('button');
+    back.type='button';
+    back.className='screen-back';
+    back.innerHTML='<span aria-hidden="true">←</span> Back';
+    back.addEventListener('click',()=>showScreen('home'));
+    screen.insertBefore(back,screen.firstChild);
+   }
+  }
+ });
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+ document.body.classList.toggle('home-view',name==='home');
+ document.body.classList.toggle('chat-view',name==='assistant');
+ document.body.classList.toggle('inner-page',name!=='home');
+ document.body.classList.remove('nav-hidden','keyboard-open');
+ if(name==='records')renderRecords();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}showScreen('create');}
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
