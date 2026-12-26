@@ -35,7 +35,7 @@
 /* Refined chat, contacts and project profile */
 .home-brand{gap:0;margin:7px 0 20px}
 .home-brand .brandmark,.home-brand .brandtag{display:none}
-.home-brand .brandname{font-family:Georgia,"Times New Roman",serif;font-size:31px;font-weight:800;letter-spacing:1.2px;color:var(--navy)}
+.home-brand .brandname{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:24px;font-weight:850;letter-spacing:.7px;color:var(--navy)}
 .home-brand .brandname span{color:var(--orange)}
 .chat-shell{background:#e9f0f5;border:1px solid #dce5ed;border-radius:20px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
 .chat-top{background:var(--navy);color:#fff;padding:14px 16px;font-weight:750;font-size:14px}
@@ -63,6 +63,46 @@
 .about-copy p:last-child{margin-bottom:0}
 .about-copy strong{color:var(--navy)}
 .developer-credit{margin-top:18px;text-align:center;color:#8996a5;font-size:11px;line-height:1.7}
+
+/* RFI Pro dark charcoal + orange visual system */
+:root{--navy:#111315;--navy2:#1b1e21;--orange:#f28b32;--bg:#101214;--card:#1a1d20;--ink:#f1f2f3;--muted:#a0a6ad;--line:#30353a;--green:#42b883;--red:#f06b62;--blue:#6d9ed8;--shadow:0 10px 28px rgba(0,0,0,.28)}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:linear-gradient(130deg,#090a0b,#24272a);box-shadow:0 10px 26px #0008}
+.home-brand .brandname{font-size:24px;letter-spacing:.7px;color:#f4f4f4}
+.home-brand .brandname span{color:var(--orange)}
+.project-slider{box-shadow:0 12px 30px #0007}
+.sectionhead h2,.page-title{color:#f4f4f4}
+.stat,.recent,.form-card,.profile-card,.about-copy,.contact-card{background:#1a1d20;border-color:#30353a;box-shadow:0 8px 24px #0004}
+.stat-icon,.profile-icon{background:#292d31;color:#f6a35d}
+.stat.pending .stat-icon{background:#382719}.stat.approved .stat-icon{background:#173329}.stat.rejected .stat-icon{background:#3b2221}
+.quick{background:linear-gradient(110deg,#e77a20,#f59a42);color:#171717;box-shadow:0 10px 25px #f28b3225}
+.quick p{color:#42270f}
+.primary{background:#f28b32;color:#171717;box-shadow:0 5px 15px #f28b3233}
+.primary.orange{background:#ff9a43;color:#171717}
+.secondary{background:#24282c;border-color:#3a4147;color:#e4e7ea}
+.field label{color:#c6cbd0}
+.field input,.field select,.field textarea,.record-tools input,.record-tools select{background:#111416;border-color:#3a4147;color:#f1f2f3}
+.field input::placeholder,.field textarea::placeholder,.record-tools input::placeholder{color:#777f87}
+.setting{border-color:#30353a;color:#d9dde0}
+.profile-name,.rfi-id,.form-card h3,.contact-info strong{color:#f4f4f4}
+.rfi-sub,.contact-info span,.about-copy p{color:#aeb5bc}
+.about-copy strong{color:#ffad68}
+.status.pending{background:#3c2b1d;color:#ffb36d}.status.approved{background:#17392c;color:#65d6a1}.status.rejected{background:#402321;color:#ff8d84}
+.bottomnav{background:#151719ed;border-color:#30353a;box-shadow:0 -8px 24px #0007}
+.navbtn{color:#929aa2}.navbtn.active,.navbtn.active .navicon{color:#ff9a43}
+.chat-shell{background:#111416;border-color:#30353a}
+.chat-top{background:#24282c;color:#ffad68;border-bottom:1px solid #3a4147}
+.chat-line.ai{background:#292e33;color:#eef0f2}
+.chat-line.user{background:#56351d;color:#fff0e2}
+.chat-options button{background:#24282c;border-color:#444b52;color:#ffc18d}
+.chat-compose{background:#191c1f;border-color:#30353a}
+.chat-compose input{background:#101214;border-color:#3b4248;color:#f4f4f4}
+.chat-compose button{background:#f28b32;color:#171717}
+.toast{background:#f28b32;color:#171717}
+.bottomnav{transition:transform .28s ease,opacity .28s ease}
+body.chat-view.nav-hidden .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}
+body.chat-view.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-events:auto}
+@media(min-width:650px){body{background:#101214}.bottomnav{background:#151719;border-color:#30353a}}
 </style>
 </head>
 <body>
@@ -144,9 +184,9 @@ const demo=[
  {id:"RFI-2026-0010",date:"2026-12-24",project:"Utility Block",location:"East side · Ch. 120",desc:"PCC bed inspection",status:"Pending"},
  {id:"RFI-2026-0009",date:"2026-12-23",project:"Main Building",location:"Block C · Ground",desc:"Excavation level inspection",status:"Rejected"}
 ];
-let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach((r,i)=>r.createdBy=['Safat Ali','Site Engineer','QA/QC Engineer','Site Supervisor'][i]);let rfis=[...demo];let seq=13;
+let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=[...demo];let seq=13;
 const $=id=>document.getElementById(id);
-function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));document.body.classList.toggle('home-view',name==='home');document.body.classList.toggle('chat-view',name==='assistant');document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');if(name==='records')renderRecords();window.scrollTo({top:0,behavior:'smooth'});}
 function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}toast('PIN access setup will be connected with staff accounts.');}
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
@@ -154,13 +194,14 @@ function initForm(){$('rfiNumber').value=nextId();$('rfiDate').value=dateString(
 function statusTag(s){return '<span class="status '+s.toLowerCase()+'">'+s+'</span>'}
 function row(r){return '<div class="rfi-row"><div><div class="rfi-id">'+r.id+'</div><div class="rfi-sub">'+r.project+' · '+r.location+'</div><div class="rfi-sub">'+r.desc+'</div><div class="rfi-sub">Created by: '+(r.createdBy||'Staff name pending')+' · '+r.date+'</div></div>'+statusTag(r.status)+'</div>'}
 function renderRecent(){$('recentList').innerHTML=rfis.slice(0,3).map(row).join('')}
-function renderRecords(){let q=$('searchBox').value.toLowerCase(),s=$('statusFilter').value;let list=rfis.filter(r=>(!s||r.status===s)&&[r.id,r.project,r.location,r.desc].join(' ').toLowerCase().includes(q));$('recordsList').innerHTML=list.length?list.map(row).join(''):'<div class="empty">No matching RFI records found.</div>'}
+function renderRecords(){let q=$('searchBox').value.toLowerCase(),s=$('statusFilter').value;let list=rfis.filter(r=>(!s||r.status===s)&&[r.id,r.project,r.location,r.desc,r.createdBy].join(' ').toLowerCase().includes(q));$('recordsList').innerHTML=list.length?list.map(row).join(''):'<div class="empty">No matching RFI records found.</div>'}
 function updateStats(){$('totalCount').textContent=String(rfis.length).padStart(2,'0');$('pendingCount').textContent=String(rfis.filter(r=>r.status==='Pending').length).padStart(2,'0');$('approvedCount').textContent=String(rfis.filter(r=>r.status==='Approved').length).padStart(2,'0');$('rejectedCount').textContent=String(rfis.filter(r=>r.status==='Rejected').length).padStart(2,'0')}
 function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function sendChat(message){const q=String(message||'').trim();if(!q)return;const stream=$('chatStream');const user=document.createElement('div');user.className='chat-line user';user.textContent=q;stream.appendChild(user);let answer='Main abhi RFI aur site inspection ke common topics par guidance de sakta hoon. Apna question RFI process, inspection ya site quality se related poochhein.';const low=q.toLowerCase();if(low.includes('generat')||low.includes('process'))answer='RFI GENERATING PROCESS\\n1. Work complete karke inspection ke liye ready karein.\\n2. Approved drawing, specification aur ITP check karein.\\n3. Exact location/chainage aur activity verify karein.\\n4. Photos aur test reports attach karein.\\n5. RFI raise karke QA/QC ya consultant ko submit karein.\\n6. Inspection comments close karein aur approval record karein.';else if(low.includes('rule')||low.includes('best practice'))answer='RFI RULES & BEST PRACTICES\\n• Clear work description aur exact location likhein.\\n• Work cover karne se pehle inspection request karein.\\n• Latest approved drawings aur ITP follow karein.\\n• Supporting photos/reports attach karein.\\n• Approval ke bina next activity start na karein, jab tak project procedure allow na kare.';else if(low.includes('checklist')||low.includes('inspection'))answer='INSPECTION CHECKLIST\\n• Approved drawing and latest revision\\n• Dimensions, levels and alignment\\n• Material approvals and test reports\\n• Workmanship and cleanliness\\n• Safety/access arrangements\\n• Photos and supporting documents';else if(low.includes('site work')||low.includes('guidance'))answer='SITE WORK GUIDANCE\\nSupervisor aur QA/QC ke saath inspection coordinate karein. Method statement, ITP, approved drawing aur required test reports check karein. Koi issue mile to RFI raise karne se pehle rectify karein.';const ai=document.createElement('div');ai.className='chat-line ai';ai.textContent=answer;stream.appendChild(ai);stream.scrollTop=stream.scrollHeight;}
 $('rfiForm').addEventListener('submit',e=>{e.preventDefault();let r={id:$('rfiNumber').value,date:$('rfiDate').value,project:$('project').value.trim(),location:$('location').value.trim(),desc:$('description').value.trim(),status:'Pending',createdBy:currentStaffName};rfis.unshift(r);seq++;updateStats();renderRecent();resetForm();showScreen('records');toast('RFI saved in this preview. Cloud sync is not connected yet.')});
 initForm();renderRecent();renderRecords();updateStats();document.body.classList.add('home-view');
+let lastScrollY=window.scrollY;let scrollTick=false;window.addEventListener('scroll',()=>{if(!document.body.classList.contains('chat-view'))return;if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const y=window.scrollY,delta=y-lastScrollY;if(Math.abs(delta)>5){if(delta>0&&y>35){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible')}else if(delta<0){document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible')}}lastScrollY=y;scrollTick=false;});},{passive:true});
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
 </script>
 </body></html>
