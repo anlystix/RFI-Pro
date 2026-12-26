@@ -278,6 +278,7 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
 body.nav-on-inner .bottomnav{display:flex!important}
 @media(max-width:480px){.feature-icon{width:43px;height:43px}.feature-icon svg{width:28px;height:28px}.navbtn .navicon{width:34px;height:32px}.navbtn .navicon svg{width:28px;height:28px}.navbtn{font-size:11px}}
 
+.time-input-row{display:flex;gap:8px}.time-input-row input{flex:1;min-width:0}.time-input-row select{width:88px;flex:0 0 88px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
@@ -470,7 +471,7 @@ function addRfiEntry(){rfiEntryCount++;const n=rfiEntryCount;const card=document
 rfiField('RFI No.','rfiNo','Enter RFI number')+
 rfiField('Date of Submission','submissionDate','','date')+
 rfiField('Date of Inspection','inspectionDate','','date')+
-rfiField('Time (AM / PM)','time','','time')+
+'<div class="field"><label>Time <span class="required">*</span></label><div class="time-input-row"><input data-key="time" type="text" inputmode="numeric" placeholder="hh:mm" pattern="(0?[1-9]|1[0-2]):[0-5][0-9]" required><select data-key="timePeriod" required><option value="AM">AM</option><option value="PM">PM</option></select></div></div>'+
 rfiField('Item','item','Enter item')+
 rfiField('Particular','particular','Description of activity')+
 rfiField('From','from','Chainage from')+
@@ -483,7 +484,7 @@ rfiField('Contact Number','contactNumber','Contact number','tel')+
 $('rfiEntryRows').appendChild(card);refreshEntryNumbers();}
 function removeRfiEntry(n){const el=document.querySelector('[data-entry="'+n+'"]');if(el)el.remove();refreshEntryNumbers();}
 function refreshEntryNumbers(){[...document.querySelectorAll('.rfi-entry-card')].forEach((el,i)=>{el.querySelector('.rfi-entry-head strong').textContent='SR. NO. '+(i+1);el.dataset.sr=String(i+1);});}
-function collectRfiEntries(){const cards=[...document.querySelectorAll('.rfi-entry-card')];let valid=true;const rows=cards.map((card,i)=>{const obj={sr:i+1};card.querySelectorAll('[data-key]').forEach(input=>{obj[input.dataset.key]=input.value.trim();if(input.required&&!input.value.trim()){input.reportValidity();valid=false;}});return obj;});return valid?rows:null;}
+function collectRfiEntries(){const cards=[...document.querySelectorAll('.rfi-entry-card')];let valid=true;const rows=cards.map((card,i)=>{const obj={sr:i+1};card.querySelectorAll('[data-key]').forEach(input=>{obj[input.dataset.key]=input.value.trim();if(input.required&&!input.value.trim()){input.reportValidity();valid=false;}});if(obj.time){const m=obj.time.match(/^(0?[1-9]|1[0-2]):([0-5][0-9])$/);if(!m){card.querySelector('[data-key="time"]').setCustomValidity('Enter time as hh:mm');card.querySelector('[data-key="time"]').reportValidity();card.querySelector('[data-key="time"]').setCustomValidity('');valid=false;}else{let h=Number(m[1])%12;if(obj.timePeriod==='PM')h+=12;obj.time=String(h).padStart(2,'0')+':'+m[2];}}return obj;});return valid?rows:null;}
 function pdfCell(doc,label,value,x,y,w){doc.setFont('helvetica','bold');doc.text(label,x+2,y+5);doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(value||'-',w-38);doc.text(lines,x+35,y+5);doc.rect(x,y,w,Math.max(8,lines.length*4.5+3));}
 function buildRfiPdf(rows){const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const W=297;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('RFI Summary',W/2,11,{align:'center'});doc.setFontSize(8);let y=14;
 const projectLines=doc.splitTextToSize(fixedProject.project,250);doc.rect(4,y,289,Math.max(12,projectLines.length*4+4));doc.setFont('helvetica','bold');doc.text('Project',6,y+5);doc.setFont('helvetica','normal');doc.text(projectLines,40,y+5);y+=Math.max(12,projectLines.length*4+4);
