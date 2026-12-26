@@ -184,6 +184,17 @@ body.chat-view #assistant .chat-compose{padding-bottom:calc(10px + env(safe-area
 @keyframes tileRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .dpr-tools input[type=date]{max-width:145px}
 @media(prefers-reduced-motion:reduce){.feature-tile,.feature-icon,.bottomnav{animation:none!important;transition:none!important}}
+/* Reliable vertical swipe navigation and scrollable full-screen chat */
+.bottomnav{transition:transform .25s ease,opacity .2s ease;will-change:transform}
+body.nav-hidden .bottomnav{transform:translate3d(0,120%,0)!important;opacity:0!important;pointer-events:none!important}
+body.nav-visible .bottomnav{transform:translate3d(0,0,0)!important;opacity:1!important;pointer-events:auto!important}
+body.keyboard-open .bottomnav{transform:translate3d(0,120%,0)!important;opacity:0!important;pointer-events:none!important}
+@media(max-width:649px){
+ body.chat-view .bottomnav{display:flex!important}
+ body.chat-view #assistant .chat-shell{height:100dvh;min-height:0;overflow:hidden}
+ body.chat-view #assistant .chat-stream{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ body.chat-view #assistant .chat-options,body.chat-view #assistant .chat-compose{flex-shrink:0}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
@@ -381,10 +392,16 @@ function isEditableTarget(el){return !!(el&&el.matches&&el.matches('input,textar
 function setKeyboardNavHidden(hidden){document.body.classList.toggle('keyboard-open',hidden);if(hidden){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible');}else{document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');}}
 document.addEventListener('focusin',e=>{if(isEditableTarget(e.target)){clearTimeout(keyboardHideTimer);setKeyboardNavHidden(true);}});
 document.addEventListener('focusout',e=>{if(isEditableTarget(e.target)){clearTimeout(keyboardHideTimer);keyboardHideTimer=setTimeout(()=>{setKeyboardNavHidden(isEditableTarget(document.activeElement));},220);}});
-function handleNavScroll(y,previous){const delta=y-previous;if(Math.abs(delta)<7)return;if(delta>0){document.body.classList.add('nav-hidden');document.body.classList.remove('nav-visible');}else{if(document.body.classList.contains('keyboard-open'))return;document.body.classList.remove('nav-hidden');document.body.classList.add('nav-visible');}}
+function setNavState(hidden){if(document.body.classList.contains('keyboard-open'))hidden=true;document.body.classList.toggle('nav-hidden',hidden);document.body.classList.toggle('nav-visible',!hidden);}
 let lastWindowScroll=window.scrollY;
-window.addEventListener('scroll',()=>{if(document.body.classList.contains('chat-view'))return;const y=window.scrollY;handleNavScroll(y,lastWindowScroll);lastWindowScroll=y;},{passive:true});
-let lastChatScroll=0;document.addEventListener('scroll',e=>{if(!document.body.classList.contains('chat-view'))return;const target=e.target;if(target&&target.classList&&target.classList.contains('chat-stream')){const y=target.scrollTop;handleNavScroll(y,lastChatScroll);lastChatScroll=y;}},true);
+window.addEventListener('scroll',()=>{if(document.body.classList.contains('chat-view'))return;const y=window.scrollY;if(Math.abs(y-lastWindowScroll)>2)setNavState(y>lastWindowScroll);lastWindowScroll=y;},{passive:true});
+let lastChatScroll=0;
+const chatScroller=document.getElementById('chatStream');
+if(chatScroller){chatScroller.addEventListener('scroll',()=>{const y=chatScroller.scrollTop;if(Math.abs(y-lastChatScroll)>2)setNavState(y>lastChatScroll);lastChatScroll=y;},{passive:true});}
+let gestureStartY=null,gestureStartX=null;
+document.addEventListener('touchstart',e=>{if(!e.touches||!e.touches.length)return;gestureStartY=e.touches[0].clientY;gestureStartX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(gestureStartY===null||!e.changedTouches||!e.changedTouches.length)return;const dy=e.changedTouches[0].clientY-gestureStartY,dx=e.changedTouches[0].clientX-gestureStartX;gestureStartY=null;gestureStartX=null;if(document.body.classList.contains('keyboard-open'))return;if(Math.abs(dy)<24||Math.abs(dy)<Math.abs(dx)*1.15)return;setNavState(dy<0);},{passive:true});
+document.addEventListener('wheel',e=>{if(document.body.classList.contains('keyboard-open'))return;if(Math.abs(e.deltaY)>3)setNavState(e.deltaY>0);},{passive:true});
 
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
 </script>
