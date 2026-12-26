@@ -100,9 +100,8 @@ body{background:var(--bg);color:var(--ink)}
 .chat-compose button{background:#f28b32;color:#171717}
 .toast{background:#f28b32;color:#171717}
 .bottomnav{transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease;will-change:transform,opacity}
-body.nav-hidden .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}
-body.nav-visible .bottomnav{transform:translateY(0);opacity:1;pointer-events:auto}
-body.keyboard-open .bottomnav{transform:translateY(120%)!important;opacity:0!important;pointer-events:none!important}
+
+
 @media(min-width:650px){body{background:#101214}.bottomnav{background:#151719;border-color:#30353a}}
 
 .fixed-project-card{background:#1a1d20;border:1px solid #30353a;border-radius:16px;padding:14px;margin-bottom:15px;overflow:hidden}
@@ -162,7 +161,7 @@ body.keyboard-open .bottomnav{transform:translateY(120%)!important;opacity:0!imp
 @media(max-width:360px){.calc-fields{grid-template-columns:1fr}}
 
 /* Mobile keyboard + full-screen chat + refined motion */
-@media(max-width:649px){body.keyboard-open .bottomnav{transform:translateY(120%);opacity:0;pointer-events:none}body.keyboard-open{padding-bottom:0}
+@media(max-width:649px){body.keyboard-open{padding-bottom:0}
 body.chat-view .bottomnav{display:flex!important}
 body.chat-view .content{padding:0;max-width:none}
 body.chat-view #assistant{position:fixed;inset:0;z-index:25;background:#111416;display:flex;flex-direction:column;padding:0;overflow:hidden}
@@ -186,9 +185,8 @@ body.chat-view #assistant .chat-compose{padding-bottom:calc(10px + env(safe-area
 @media(prefers-reduced-motion:reduce){.feature-tile,.feature-icon,.bottomnav{animation:none!important;transition:none!important}}
 /* Reliable vertical swipe navigation and scrollable full-screen chat */
 .bottomnav{transition:transform .25s ease,opacity .2s ease;will-change:transform}
-body.nav-hidden .bottomnav{transform:translate3d(0,120%,0)!important;opacity:0!important;pointer-events:none!important}
-body.nav-visible .bottomnav{transform:translate3d(0,0,0)!important;opacity:1!important;pointer-events:auto!important}
-body.keyboard-open .bottomnav{transform:translate3d(0,120%,0)!important;opacity:0!important;pointer-events:none!important}
+
+
 @media(max-width:649px){
  body.chat-view .bottomnav{display:flex!important}
  body.chat-view #assistant .chat-shell{height:100dvh;min-height:0;overflow:hidden}
@@ -198,9 +196,8 @@ body.keyboard-open .bottomnav{transform:translate3d(0,120%,0)!important;opacity:
 
 /* Navigation fix: keep the bar above the full-screen assistant and use real touch direction */
 .bottomnav{z-index:60!important;transform:translate3d(0,0,0);opacity:1;pointer-events:auto}
-body.nav-hidden .bottomnav{transform:translate3d(0,110%,0)!important;opacity:0!important;pointer-events:none!important}
-body.nav-visible .bottomnav{transform:translate3d(0,0,0)!important;opacity:1!important;pointer-events:auto!important}
-body.keyboard-open .bottomnav{transform:translate3d(0,110%,0)!important;opacity:0!important;pointer-events:none!important}
+
+
 @media(max-width:649px){
  body.chat-view #assistant{z-index:25}
  body.chat-view .bottomnav{position:fixed!important;left:0;right:0;bottom:0;z-index:60!important;display:flex!important}
@@ -212,8 +209,8 @@ body.keyboard-open .bottomnav{transform:translate3d(0,110%,0)!important;opacity:
 @media(max-width:649px){
  body{padding-bottom:88px}
  .bottomnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:9999!important;display:flex!important;transform:translate3d(0,0,0);opacity:1;transition:transform .22s ease,opacity .18s ease;will-change:transform;pointer-events:auto}
- body.nav-hidden .bottomnav{transform:translate3d(0,110%,0)!important;opacity:0!important;pointer-events:none!important}
- body.keyboard-open .bottomnav{transform:translate3d(0,110%,0)!important;opacity:0!important;pointer-events:none!important}
+ 
+ 
  body.chat-view #assistant{z-index:20!important}
  body.chat-view .bottomnav{z-index:9999!important}
  body.chat-view #assistant .chat-shell{height:100dvh;min-height:0}
@@ -221,7 +218,16 @@ body.keyboard-open .bottomnav{transform:translate3d(0,110%,0)!important;opacity:
  body.chat-view #assistant .chat-compose{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
  body.keyboard-open{padding-bottom:0!important}
 }
-</style>
+
+/* SINGLE SOURCE OF TRUTH: bottom navigation visibility */
+@media(max-width:649px){
+ .bottomnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:9999!important;display:flex!important;transform:translate3d(0,0,0);opacity:1;pointer-events:auto;transition:transform .22s ease,opacity .18s ease}
+ body.nav-hidden .bottomnav,body.keyboard-open .bottomnav{transform:translate3d(0,110%,0)!important;opacity:0!important;pointer-events:none!important}
+ body.chat-view #assistant{z-index:20!important}
+ body.chat-view .bottomnav{z-index:9999!important}
+ body.chat-view #assistant .chat-stream{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ body.keyboard-open{padding-bottom:0!important}
+}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
 <div class="app">
