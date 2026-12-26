@@ -238,7 +238,7 @@ body.chat-view #assistant .chat-compose{padding-bottom:calc(10px + env(safe-area
 }
 .screen-back span{font-size:21px;line-height:1}
 .screen-back:active{transform:scale(.97)}
-body.inner-page .bottomnav{display:none!important}
+body.inner-page .bottomnav{display:none!important} body.inner-page #contacts.active~.bottomnav,body.inner-page #about.active~.bottomnav{display:flex!important}
 body.inner-page{padding-bottom:24px!important}
 body.inner-page .content{padding-top:18px}
 
@@ -258,6 +258,26 @@ body.chat-view{padding:0!important;overflow:hidden}
 body.chat-view .content{padding:0!important;margin:0!important;max-width:none!important}
 @media(min-width:650px){#assistant .chat-stream{padding:22px max(22px,calc((100vw - 850px)/2))}#assistant .chat-options,#assistant .chat-compose{padding-left:max(22px,calc((100vw - 850px)/2));padding-right:max(22px,calc((100vw - 850px)/2))}}
 
+
+/* Clear, high-contrast icon system and Home profile shortcut */
+.home-topbar{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;min-height:48px;margin:0 0 18px}
+.home-topbar .brandname{font-size:23px;font-weight:900;letter-spacing:.5px}
+.profile-shortcut{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:43px;height:43px;border-radius:50%;display:grid;place-items:center;border:1px solid #59616a;background:linear-gradient(145deg,#343a40,#1d2226);color:#ffad68;box-shadow:0 4px 12px #0006}
+.profile-shortcut svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feature-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navbtn{font-size:11px;font-weight:800;color:#65717e;gap:5px;padding:6px 2px}
+.navbtn .navicon{width:31px;height:29px;display:grid;place-items:center;font-size:22px}
+.navbtn .navicon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.navbtn.active .navicon svg{stroke-width:3.2}
+.navbtn.active{color:#172b40}
+.navbtn.active .navicon{color:#f28b32}
+.rfi-row-action{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+.status.process{background:#4b351f;color:#ffbd7d}
+.status.closed{background:#173d31;color:#7de0b2}
+.close-rfi-btn{border:1px solid #4b806b;background:#193b30;color:#a3edc9;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:800}
+body.nav-on-inner .bottomnav{display:flex!important}
+@media(max-width:480px){.feature-icon{width:43px;height:43px}.feature-icon svg{width:28px;height:28px}.navbtn .navicon{width:34px;height:32px}.navbtn .navicon svg{width:28px;height:28px}.navbtn{font-size:11px}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
@@ -265,7 +285,7 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
 
 <main class="content">
 <section class="screen active" id="home">
- <div class="home-brand"><div class="brandname">RFI <span>PRO</span></div></div>
+ <div class="home-brand home-topbar"><div class="brandname">RFI <span>PRO</span></div><button class="profile-shortcut" type="button" onclick="showScreen('profile')" aria-label="Open profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path></svg></button></div>
  <div class="project-slider" aria-label="Project images">
   <img class="slide active" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" alt="Construction project">
   <img class="slide" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80" alt="Construction site">
@@ -274,12 +294,12 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
  </div>
  <div class="sectionhead"><h2>RFI Overview</h2><span class="muted" id="today"></span></div>
  <div class="feature-grid">
- <button class="feature-tile feature-rfi" onclick="openRfiArea()"><span class="feature-icon">▤</span><strong>RFI Generate</strong><small>Create inspection request &amp; PDF</small><span class="feature-arrow">↗</span></button>
- <button class="feature-tile" onclick="showScreen('dpr')"><span class="feature-icon">▥</span><strong>DPR View</strong><small>Daily progress &amp; delay reports</small><span class="feature-arrow">↗</span></button>
- <button class="feature-tile" onclick="showScreen('drawings')"><span class="feature-icon">▧</span><strong>Drawings</strong><small>Project drawings and PDFs</small><span class="feature-arrow">↗</span></button>
- <button class="feature-tile" onclick="showScreen('calculator')"><span class="feature-icon">⌗</span><strong>Calculator</strong><small>Construction material calculator</small><span class="feature-arrow">↗</span></button>
- <button class="feature-tile" onclick="showScreen('notes')"><span class="feature-icon">✎</span><strong>Engineer Notes</strong><small>Personal site notes &amp; follow-ups</small><span class="feature-arrow">↗</span></button>
- <button class="feature-tile" onclick="showScreen('reports')"><span class="feature-icon">▤</span><strong>Reports</strong><small>Project reports and summaries</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile feature-rfi" onclick="openRfiArea()"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 13h6M10 17h6"/></svg></span><strong>RFI Generate</strong><small>Create inspection request &amp; PDF</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('dpr')"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 20V5l8-2 8 2v15z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><strong>DPR View</strong><small>Daily progress &amp; delay reports</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('drawings')"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8v8H8zM4 10h4M16 14h4"/></svg></span><strong>Drawings</strong><small>Project drawings and PDFs</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('calculator')"><span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h8"/></svg></span><strong>Calculator</strong><small>Construction material calculator</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('notes')"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11-4-4zM13.5 6.5l4 4"/></svg></span><strong>Engineer Notes</strong><small>Personal site notes &amp; follow-ups</small><span class="feature-arrow">↗</span></button>
+ <button class="feature-tile" onclick="showScreen('reports')"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg></span><strong>Reports</strong><small>Project reports and summaries</small><span class="feature-arrow">↗</span></button>
  </div>
  <div class="sectionhead"><h2>Recent RFI Activity</h2><button class="secondary" onclick="showScreen('records')" style="padding:7px 10px">View all →</button></div>
  <div class="recent" id="recentList"></div>
@@ -301,7 +321,7 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
 </section>
 <section class="screen" id="records">
  <div class="page-title">RFI Records</div><p class="page-desc">Search and review inspection requests.</p>
- <div class="record-tools"><input id="searchBox" placeholder="Search RFI, project, location..." oninput="renderRecords()"><select id="statusFilter" onchange="renderRecords()"><option value="">All status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+ <div class="record-tools"><input id="searchBox" placeholder="Search RFI, project, location..." oninput="renderRecords()"><select id="statusFilter" onchange="renderRecords()"><option value="">All status</option><option>Process</option><option>Closed</option></select></div>
  <div class="recent" id="recordsList"></div>
 </section>
 
@@ -343,7 +363,7 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=faces" alt="Safety Officer"><div class="contact-info"><strong>Staff Name</strong><span>Safety Officer</span></div><div class="contact-actions"><a href="#" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div></div></section>
 <section class="screen" id="about"><div class="page-title">About</div><p class="page-desc">Company and project overview.</p><div class="about-copy"><p><strong>Company Name:</strong> [Company name yahan add hoga].</p><p><strong>Project Name:</strong> [Project name yahan add hoga].</p><p><strong>Client Details:</strong> [Client name aur project details yahan add honge].</p><p><strong>Consultant & Contractor:</strong> [Consultant aur contractor details yahan add hongi].</p><p><strong>Project Location:</strong> [Project location yahan add hogi].</p></div><div class="developer-credit">Designed & Developed by<br><strong>RFI Pro Development Team</strong></div></section><section class="screen" id="profile">
  <div class="page-title">Profile & Settings</div><p class="page-desc">Your account and app preferences.</p>
- <div class="profile-card"><div class="profile-icon">ST</div><div><div class="profile-name">Site Team Member</div><div class="profile-role">Site Engineer · Demo profile</div></div></div>
+ <div class="profile-card"><div class="profile-icon" id="profileInitials">ST</div><div><div class="profile-name" id="profileDisplayName">Site Team Member</div><div class="profile-role">Site Engineer</div></div></div><div class="form-card"><div class="field"><label>Your Name</label><input id="profileNameInput" placeholder="Enter your name" value=""></div><button class="primary orange" style="margin-top:10px" onclick="saveProfileName()">Save Profile</button></div>
  <div class="form-card" style="margin-top:15px"><h3>App Settings</h3><div class="setting"><span>Project workspace</span><strong>Project Site</strong></div><div class="setting"><span>App version</span><strong>0.1.0 Preview</strong></div><div class="setting"><span>Data connection</span><strong style="color:#b66a1c">Not connected</strong></div></div>
  <div class="form-card"><h3>About RFI Pro</h3><p class="muted" style="line-height:1.7">A simple, professional way to raise, track and manage construction site inspection requests. Backend sync and staff accounts will be connected in the next development step.</p></div>
 </section>
@@ -358,13 +378,14 @@ body.chat-view .content{padding:0!important;margin:0!important;max-width:none!im
 </div>
 <script>
 const demo=[
- {id:"RFI-2026-0012",date:"2026-12-26",project:"Main Building",location:"Block A · Level 02",desc:"Slab reinforcement inspection",status:"Pending"},
- {id:"RFI-2026-0011",date:"2026-12-25",project:"Main Building",location:"Grid B4 · Level 01",desc:"Column shuttering inspection",status:"Approved"},
+ {id:"RFI-2026-0012",date:"2026-12-26",project:"Main Building",location:"Block A · Level 02",desc:"Slab reinforcement inspection",status:"Process"},
+ {id:"RFI-2026-0011",date:"2026-12-25",project:"Main Building",location:"Grid B4 · Level 01",desc:"Column shuttering inspection",status:"Closed"},
  {id:"RFI-2026-0010",date:"2026-12-24",project:"Utility Block",location:"East side · Ch. 120",desc:"PCC bed inspection",status:"Pending"},
- {id:"RFI-2026-0009",date:"2026-12-23",project:"Main Building",location:"Block C · Ground",desc:"Excavation level inspection",status:"Rejected"}
+ {id:"RFI-2026-0009",date:"2026-12-23",project:"Main Building",location:"Block C · Ground",desc:"Excavation level inspection",status:"Process"}
 ];
-let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=[...demo];let seq=13;
+let currentStaffName=localStorage.getItem('rfi_staff_name')||'';if(!currentStaffName){currentStaffName=prompt('Enter your full name to continue')||'Site Team Member';localStorage.setItem('rfi_staff_name',currentStaffName.trim()||'Site Team Member');currentStaffName=localStorage.getItem('rfi_staff_name');}demo.forEach(r=>r.createdBy='Safat Ali');let rfis=(()=>{try{return JSON.parse(localStorage.getItem('rfi_records')||'null')||[...demo]}catch(e){return [...demo]}})();let seq=13;
 const $=id=>document.getElementById(id);
+function saveProfileName(){const v=$('profileNameInput').value.trim();if(!v){toast('Enter your name first.');return;}currentStaffName=v;localStorage.setItem('rfi_staff_name',v);$('profileDisplayName').textContent=v;$('profileInitials').textContent=v.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();toast('Profile updated.');}
 function showScreen(name){
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
@@ -384,7 +405,7 @@ function showScreen(name){
  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
  document.body.classList.toggle('home-view',name==='home');
  document.body.classList.toggle('chat-view',name==='assistant');
- document.body.classList.toggle('inner-page',name!=='home');
+ document.body.classList.toggle('inner-page',name!=='home');document.body.classList.toggle('nav-on-inner',name==='contacts'||name==='about');
  document.body.classList.remove('nav-hidden','keyboard-open');
  if(name==='records')renderRecords();
  window.scrollTo({top:0,behavior:'smooth'});
@@ -393,11 +414,13 @@ function openRfiArea(){const pin=prompt('Enter your 4-digit RFI PIN');if(pin===n
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
 function initForm(){$('rfiNumber').value=nextId();$('rfiDate').value=dateString();$('today').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
-function statusTag(s){return '<span class="status '+s.toLowerCase()+'">'+s+'</span>'}
-function row(r){return '<div class="rfi-row"><div><div class="rfi-id">'+r.id+'</div><div class="rfi-sub">'+r.project+' · '+r.location+'</div><div class="rfi-sub">'+r.desc+'</div><div class="rfi-sub">Created by: '+(r.createdBy||'Staff name pending')+' · '+r.date+'</div></div>'+statusTag(r.status)+'</div>'}
+function statusTag(s){return '<span class="status '+(s==='Closed'?'closed':'process')+'">'+s+'</span>'}
+function row(r){const i=rfis.indexOf(r);return '<div class="rfi-row"><div><div class="rfi-id">'+r.id+'</div><div class="rfi-sub">'+r.project+' · '+r.location+'</div><div class="rfi-sub">'+r.desc+'</div><div class="rfi-sub">Created by: '+(r.createdBy||'Staff name pending')+' · '+r.date+'</div></div><div class="rfi-row-action">'+statusTag(r.status)+(r.status!=='Closed'?'<button class="close-rfi-btn" onclick="closeRfi('+i+')">Mark Closed</button>':'')+'</div></div>'}
+function persistRfis(){localStorage.setItem('rfi_records',JSON.stringify(rfis));}
+function closeRfi(i){if(!rfis[i])return;rfis[i].status='Closed';persistRfis();renderRecent();renderRecords();toast('RFI marked as Closed.');}
 function renderRecent(){$('recentList').innerHTML=rfis.slice(0,3).map(row).join('')}
 function renderRecords(){let q=$('searchBox').value.toLowerCase(),s=$('statusFilter').value;let list=rfis.filter(r=>(!s||r.status===s)&&[r.id,r.project,r.location,r.desc,r.createdBy].join(' ').toLowerCase().includes(q));$('recordsList').innerHTML=list.length?list.map(row).join(''):'<div class="empty">No matching RFI records found.</div>'}
-function updateStats(){$('totalCount').textContent=String(rfis.length).padStart(2,'0');$('pendingCount').textContent=String(rfis.filter(r=>r.status==='Pending').length).padStart(2,'0');$('approvedCount').textContent=String(rfis.filter(r=>r.status==='Approved').length).padStart(2,'0');$('rejectedCount').textContent=String(rfis.filter(r=>r.status==='Rejected').length).padStart(2,'0')}
+function updateStats(){}
 function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function sendChat(message){const q=String(message||'').trim();if(!q)return;const stream=$('chatStream');const user=document.createElement('div');user.className='chat-line user';user.textContent=q;stream.appendChild(user);let answer='Main abhi RFI aur site inspection ke common topics par guidance de sakta hoon. Apna question RFI process, inspection ya site quality se related poochhein.';const low=q.toLowerCase();if(low.includes('generat')||low.includes('process'))answer='RFI GENERATING PROCESS\\n1. Work complete karke inspection ke liye ready karein.\\n2. Approved drawing, specification aur ITP check karein.\\n3. Exact location/chainage aur activity verify karein.\\n4. Photos aur test reports attach karein.\\n5. RFI raise karke QA/QC ya consultant ko submit karein.\\n6. Inspection comments close karein aur approval record karein.';else if(low.includes('rule')||low.includes('best practice'))answer='RFI RULES & BEST PRACTICES\\n• Clear work description aur exact location likhein.\\n• Work cover karne se pehle inspection request karein.\\n• Latest approved drawings aur ITP follow karein.\\n• Supporting photos/reports attach karein.\\n• Approval ke bina next activity start na karein, jab tak project procedure allow na kare.';else if(low.includes('checklist')||low.includes('inspection'))answer='INSPECTION CHECKLIST\\n• Approved drawing and latest revision\\n• Dimensions, levels and alignment\\n• Material approvals and test reports\\n• Workmanship and cleanliness\\n• Safety/access arrangements\\n• Photos and supporting documents';else if(low.includes('site work')||low.includes('guidance'))answer='SITE WORK GUIDANCE\\nSupervisor aur QA/QC ke saath inspection coordinate karein. Method statement, ITP, approved drawing aur required test reports check karein. Koi issue mile to RFI raise karne se pehle rectify karein.';const ai=document.createElement('div');ai.className='chat-line ai';ai.textContent=answer;stream.appendChild(ai);stream.scrollTop=stream.scrollHeight;}
@@ -466,7 +489,7 @@ const projectLines=doc.splitTextToSize(fixedProject.project,250);doc.rect(4,y,28
 [['Client / Authority',fixedProject.client],['EPC Contractor',fixedProject.epc],["Authority's Engineer",fixedProject.engineer],['Contractor',fixedProject.contractor||'-']].forEach(([a,b])=>{doc.rect(4,y,289,7);doc.setFont('helvetica','bold');doc.text(a,6,y+4.8);doc.setFont('helvetica','normal');doc.text(b,40,y+4.8);y+=7;});
 const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-GB'):'-';const fmtTime=v=>{if(!v)return '-';const [h,m]=v.split(':').map(Number);return String(h%12||12).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM')};const body=rows.map(r=>[r.sr,r.rfiNo,fmtDate(r.submissionDate),fmtDate(r.inspectionDate),fmtTime(r.time),r.item,r.particular,r.from,r.to,r.side,r.mcw,r.contactPerson,r.contactNumber,r.remark]);
 doc.autoTable({startY:y+4,head:[['Sr. No.','RFI No.','Date of Submission','Date of Inspection','Time','Item','Particular','From','To','Side','MCW / SR','Contact Person','Contact Number','Remark']],body,theme:'grid',styles:{font:'helvetica',fontSize:6.5,cellPadding:2,overflow:'linebreak',valign:'middle',lineColor:[45,45,45],lineWidth:.15},headStyles:{fillColor:[245,245,245],textColor:[20,20,20],fontStyle:'bold',halign:'center'},columnStyles:{0:{cellWidth:10},1:{cellWidth:22},2:{cellWidth:23},3:{cellWidth:23},4:{cellWidth:15},5:{cellWidth:22},6:{cellWidth:45},7:{cellWidth:13},8:{cellWidth:13},9:{cellWidth:16},10:{cellWidth:17},11:{cellWidth:24},12:{cellWidth:22},13:{cellWidth:'auto'}},margin:{left:4,right:4},rowPageBreak:'avoid'});return doc;}
-function generateRfiPdf(){const rows=collectRfiEntries();if(!rows)return;if(!rows.length){toast('Add at least one RFI entry.');return;}const btn=$('generateRfiBtn');btn.disabled=true;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... 3</span>';let count=3;const timer=setInterval(()=>{count--;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... '+count+'</span>';if(count<=0){clearInterval(timer);try{latestRfiPdf=buildRfiPdf(rows);latestRfiPdfUrl=latestRfiPdf.output('bloburl');$('pdfReadyPanel').hidden=false;toast('PDF generated successfully.');}catch(err){console.error(err);toast('PDF library load nahi hui. Internet connection check karein.');}btn.disabled=false;btn.textContent='Generate PDF';}},1000);}
+function generateRfiPdf(){const rows=collectRfiEntries();if(!rows)return;if(!rows.length){toast('Add at least one RFI entry.');return;}const btn=$('generateRfiBtn');btn.disabled=true;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... 3</span>';let count=3;const timer=setInterval(()=>{count--;btn.innerHTML='<span class="generate-loading"><span class="generate-spinner"></span> Generating PDF... '+count+'</span>';if(count<=0){clearInterval(timer);try{latestRfiPdf=buildRfiPdf(rows);latestRfiPdfUrl=latestRfiPdf.output('bloburl');rows.forEach(r=>rfis.unshift({id:r.rfiNo||nextId(),date:r.submissionDate||dateString(),project:'Project Site',location:r.side||'-',desc:r.particular||r.item||'RFI inspection',status:'Process',createdBy:currentStaffName}));persistRfis();renderRecent();renderRecords();$('pdfReadyPanel').hidden=false;toast('PDF generated successfully.');}catch(err){console.error(err);toast('PDF library load nahi hui. Internet connection check karein.');}btn.disabled=false;btn.textContent='Generate PDF';}},1000);}
 function downloadRfiPdf(){if(!latestRfiPdf)return;latestRfiPdf.save('RFI-Summary-'+Date.now()+'.pdf');}
 async function shareRfiPdf(){if(!latestRfiPdf)return;const blob=latestRfiPdf.output('blob');const file=new File([blob],'RFI-Summary.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'RFI Summary'});}catch(e){}}else{downloadRfiPdf();toast('PDF saved. Share it from your downloads.');}}
 function printRfiPdf(){if(!latestRfiPdf)return;const url=latestRfiPdf.output('bloburl');const win=window.open(url,'_blank');if(win){win.addEventListener('load',()=>win.print());}else toast('Allow pop-ups to print the PDF.');}
