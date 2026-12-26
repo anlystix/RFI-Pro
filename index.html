@@ -242,6 +242,22 @@ body.inner-page .bottomnav{display:none!important}
 body.inner-page{padding-bottom:24px!important}
 body.inner-page .content{padding-top:18px}
 
+
+/* Full-screen AI assistant with integrated back/title header */
+#assistant{padding:0!important}
+.chat-full-header{position:fixed;z-index:10002;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:17px;padding:0 16px;background:#202428;border-bottom:1px solid #343a40;box-shadow:0 3px 14px #0005;color:#f5a15c}
+.chat-full-header strong{font-size:17px;font-weight:800;color:#f4f5f6}
+.chat-back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#f5a15c;font-size:14px;font-weight:800;padding:10px 4px}
+.chat-back span{font-size:23px;line-height:1}
+#assistant .chat-shell{position:fixed!important;z-index:10000;top:64px;left:0;right:0;bottom:0;width:100%;height:auto;min-height:0;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;background:#101214}
+#assistant .chat-stream{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px 20px}
+#assistant .chat-options{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:10px 12px;white-space:nowrap;border-top:1px solid #292e33}
+#assistant .chat-options button{flex:0 0 auto}
+#assistant .chat-compose{flex:0 0 auto;padding:11px 12px calc(11px + env(safe-area-inset-bottom))}
+body.chat-view{padding:0!important;overflow:hidden}
+body.chat-view .content{padding:0!important;margin:0!important;max-width:none!important}
+@media(min-width:650px){#assistant .chat-stream{padding:22px max(22px,calc((100vw - 850px)/2))}#assistant .chat-options,#assistant .chat-compose{padding-left:max(22px,calc((100vw - 850px)/2));padding-right:max(22px,calc((100vw - 850px)/2))}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body>
@@ -319,7 +335,7 @@ body.inner-page .content{padding-top:18px}
  <div class="page-title">Project Reports</div><p class="page-desc">Central place for project summaries and reports.</p>
  <div class="empty-report"><span>▤</span><strong>No reports available yet</strong><small>Reports section is ready. Project reports and analytics will be added here in the next phase.</small></div>
 </section>
-<section class="screen" id="assistant"><div class="page-title">AI Chat</div><p class="page-desc">Ask questions about RFI and site inspections.</p><div class="chat-shell"><div class="chat-top">RFI Pro Assistant · Online help</div><div class="chat-stream" id="chatStream"><div class="chat-line ai">Hello! Main RFI Pro Assistant hoon. RFI process, inspection checklist aur site work ke baare mein pooch sakte hain.</div></div><div class="chat-options"><button onclick="sendChat('RFI Generating Process')">RFI Generating Process</button><button onclick="sendChat('RFI Rules & Best Practices')">RFI Rules</button><button onclick="sendChat('Inspection Checklist')">Inspection Checklist</button><button onclick="sendChat('Site Work Guidance')">Site Work Guidance</button></div><form class="chat-compose" onsubmit="event.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''"><input id="chatInput" placeholder="Type a message..." autocomplete="off"><button type="submit" aria-label="Send">➤</button></form></div><p class="muted" style="margin:10px 3px">Note: Abhi quick guidance/chat demo hai. Live AI connection backend setup ke baad hoga.</p></section>
+<section class="screen" id="assistant"><header class="chat-full-header"><button type="button" class="chat-back" onclick="showScreen('home')"><span aria-hidden="true">←</span> Back</button><strong>AI Assistant</strong></header><div class="chat-shell"><div class="chat-stream" id="chatStream"><div class="chat-line ai">Hello! Main RFI Pro Assistant hoon. RFI process, inspection checklist aur site work ke baare mein pooch sakte hain.</div></div><div class="chat-options"><button onclick="sendChat('RFI Generating Process')">RFI Generating Process</button><button onclick="sendChat('RFI Rules & Best Practices')">RFI Rules</button><button onclick="sendChat('Inspection Checklist')">Inspection Checklist</button><button onclick="sendChat('Site Work Guidance')">Site Work Guidance</button></div><form class="chat-compose" onsubmit="event.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''"><input id="chatInput" placeholder="Type a message..." autocomplete="off"><button type="submit" aria-label="Send">➤</button></form></div></section>
 <section class="screen" id="contacts"><div class="page-title">Staff Contacts</div><p class="page-desc">Project team directory and quick contact.</p><div class="contact-list">
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=160&h=160&fit=crop&crop=faces" alt="Project Manager"><div class="contact-info"><strong>Staff Name</strong><span>Project Manager</span></div><div class="contact-actions"><a href="#" aria-label="Call unavailable" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" aria-label="WhatsApp unavailable" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div>
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces" alt="Site Engineer"><div class="contact-info"><strong>Staff Name</strong><span>Site Engineer</span></div><div class="contact-actions"><a href="#" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div>
@@ -353,7 +369,7 @@ function showScreen(name){
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
   screen.classList.toggle('active',active);
-  if(active&&name!=='home'){
+  if(active&&name!=='home'&&name!=='assistant'){
    let back=screen.querySelector(':scope > .screen-back');
    if(!back){
     back=document.createElement('button');
