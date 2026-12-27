@@ -433,15 +433,15 @@ let currentStaffName='';demo.forEach(r=>r.createdBy='Safat Ali');let rfis=(()=>{
 rfis.forEach(r=>{if(r.status!=='Process'&&r.status!=='Closed')r.status=r.status==='Approved'?'Closed':'Process';});
 const $=id=>document.getElementById(id);
 
-/* Supabase phone + password authentication */
+/* Supabase phone + password authentication (no SMS OTP) */
 const SUPABASE_URL='https://dbptejblofhczciagezn.supabase.co';
 const SUPABASE_KEY='sb_publishable_igPVmSkS26ZHYTpUqUafkA_nLasVFgo';
 const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let authMode='login',pendingPhone='';
+let authMode='login';
 function authMessage(message){const el=$('authError');el.textContent=message;el.classList.add('show');}
 function clearAuthMessage(){$('authError').textContent='';$('authError').classList.remove('show');}
 function setAuthMode(mode){
- authMode=mode;clearAuthMessage();$('authOtpField').classList.remove('show');$('authNameField').hidden=mode!=='signup';
+ authMode=mode;clearAuthMessage();$('authOtpField').classList.remove('show');$('authNameField').hidden=mode!=='signup';$('authPasswordField').hidden=false;
  $('authTitle').textContent=mode==='signup'?'Create Your Account':'Welcome Back';
  $('authSubtitle').textContent=mode==='signup'?'Enter your name, mobile number and password to register.':'Login with your registered mobile number and password.';
  $('authSubmit').textContent=mode==='signup'?'Create Account':'Login';
@@ -461,33 +461,23 @@ function showLoggedOut(){document.body.classList.add('auth-check');$('authLayer'
 async function handleAuthSubmit(event){
  event.preventDefault();clearAuthMessage();
  const phoneDigits=$('authPhone').value.replace(/\D/g,'');
- const phone='+91'+phoneDigits;
- const password=$('authPassword').value;
+ const phone='+91'+phoneDigits,password=$('authPassword').value;
  const btn=$('authSubmit');btn.disabled=true;btn.textContent='Please wait...';
  try{
-  if(authMode==='verify'){
-   const token=$('authOtp').value.trim();
-   if(!/^\d{6}$/.test(token))throw new Error('Enter the 6-digit verification code.');
-   const {data,error}=await authClient.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
-   if(error)throw error;
-   $('authOtpField').classList.remove('show');setAuthMode('login');
-   if(data.user)showAuthenticatedApp(data.user);
-   return;
-  }
   if(!/^\d{10}$/.test(phoneDigits))throw new Error('Enter a valid 10-digit Indian mobile number.');
   if(password.length<8)throw new Error('Password must be at least 8 characters.');
   if(authMode==='signup'){
    const name=$('authName').value.trim();if(name.length<2)throw new Error('Enter your full name.');
-   const {data,error}=await authClient.auth.signUp({phone,password,options:{data:{full_name:name},channel:'sms'}});
+   const {data,error}=await authClient.auth.signUp({phone,password,options:{data:{full_name:name}}});
    if(error)throw error;
    if(data.session&&data.user){showAuthenticatedApp(data.user);return;}
-   pendingPhone=phone;authMode='verify';$('authOtpField').classList.add('show');$('authNameField').hidden=true;$('authPasswordField').hidden=true;$('authSubmit').textContent='Verify & Continue';$('authTitle').textContent='Verify Mobile Number';$('authSubtitle').textContent='Enter the 6-digit code sent to your mobile number.';$('authSwitch').textContent='Verification is required to activate your account.';return;
+   throw new Error('Account request received, but Supabase is still requiring confirmation. Turn OFF “Enable phone confirmations” in Auth → Sign In / Providers → Phone, then try again.');
   }
   const {data,error}=await authClient.auth.signInWithPassword({phone,password});
   if(error)throw error;
   if(data.user)showAuthenticatedApp(data.user);
  }catch(error){authMessage(error.message||'Authentication failed. Please try again.');}
- finally{btn.disabled=false;if(authMode==='login')btn.textContent='Login';else if(authMode==='signup')btn.textContent='Create Account';else if(authMode==='verify')btn.textContent='Verify & Continue';}
+ finally{btn.disabled=false;btn.textContent=authMode==='signup'?'Create Account':'Login';}
 }
 $('authForm').addEventListener('submit',handleAuthSubmit);
 authClient.auth.onAuthStateChange((event,session)=>{if(session&&session.user)showAuthenticatedApp(session.user);else if(event==='SIGNED_OUT')showLoggedOut();});
