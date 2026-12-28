@@ -723,7 +723,7 @@ function startProjectSliderAutoplay(){
  stopProjectSliderAutoplay();
  const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');
  if(!track||track.querySelectorAll('.slide').length<2)return;
- projectSlideTimer=setInterval(()=>{if(!document.hidden&&!box.hidden)goToProjectSlide(slideIndex+1);},3500);
+ projectSlideTimer=setInterval(()=>{if(!document.hidden&&!box.hidden)goToProjectSlide(slideIndex+1);},2500);
 }
 function goToProjectSlide(next){
  const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');if(!track)return;
