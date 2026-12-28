@@ -16,7 +16,7 @@
 .project-slider .slide.active{opacity:1;transform:scale(1)}
 .project-slider:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#07192dcc,#07192d18 85%),linear-gradient(0deg,#07192d88,transparent 65%)}.project-slider .slider-caption{pointer-events:none}
 .slider-caption{position:absolute;z-index:2;left:17px;bottom:18px;color:white;display:flex;flex-direction:column;gap:4px}
-.slider-caption span{font-size:10px;letter-spacing:1.2px;color:#f0f0f0}.slider-caption strong{font-size:18px;font-weight:850;color:#fff}
+.slider-caption span{font-size:14px;font-weight:750;letter-spacing:1.1px;color:#fff}.slider-caption strong{font-size:18px;font-weight:850;color:#171717}.slider-caption strong .construction{color:#b85b18}
 .slider-caption span{font-size:9px;letter-spacing:1.6px;color:#d9e5ef}
 .slider-caption strong{font-size:17px}
 .slider-dots{position:absolute;z-index:3;right:15px;bottom:21px;display:flex;gap:5px}
@@ -759,7 +759,7 @@ function renderProjectSlider(images){
  const finish=e=>{if(!drag)return;const dx=e.clientX-drag.x;drag=null;if(Math.abs(dx)>25){goToProjectSlide(slideIndex+(dx<0?1:-1));}else{track.scrollTo({left:slideIndex*track.clientWidth,behavior:'smooth'});}startProjectSliderAutoplay();};
  track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);
  track.addEventListener('scroll',()=>{const width=Math.max(1,track.clientWidth),position=Math.round(track.scrollLeft/width);if(position>=list.length){slideIndex=0;}else{slideIndex=Math.max(0,position);}updateProjectSliderDots();},{passive:true});
- const caption=document.createElement('div');caption.className='slider-caption';caption.innerHTML='<span>Welcome To</span><strong>Unique Construction</strong>';
+ const caption=document.createElement('div');caption.className='slider-caption';caption.innerHTML='<span>Welcome To</span><strong><span class="unique">Unique</span> <span class="construction">Construction</span></strong>';
  box.append(track,dots,caption);startProjectSliderAutoplay();
 }
 function renderPublicAbout(a){const vals=[['Company Name',a.company],['Project Name',a.project],['Client Details',a.client],['Consultant & Contractor',a.consultant],['Project Location',a.location]];const el=document.querySelector('#about .about-copy');if(el)el.innerHTML=vals.filter(x=>x[1]).map(([k,v])=>'<p><strong>'+escAdmin(k)+':</strong> '+escAdmin(v).replace(/\n/g,'<br>')+'</p>').join('')||'<p>Project information will be updated soon.</p>';const credit=document.querySelector('#about .developer-credit strong');if(credit)credit.textContent=a.developer||'RFI Pro Development Team';}
