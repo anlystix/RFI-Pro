@@ -481,6 +481,15 @@ body.auth-check .app{visibility:hidden}
 #admin .admin-tabs::-webkit-scrollbar{display:none}
 #admin .admin-tabs>button{display:block;flex:0 0 calc((100% - 21px)/4)!important;width:calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;max-width:calc((100% - 21px)/4)!important;margin:0!important;white-space:nowrap!important;scroll-snap-align:start}
 
+
+/* Home project slider: retain original dimensions and use admin-published images */
+.project-slider{height:176px;min-height:176px;display:block;position:relative;overflow:hidden;border-radius:20px;margin:0 0 23px;background:#24282c;touch-action:pan-y}
+.project-slider[hidden]{display:none!important}
+.project-slider .project-slider-track{display:flex;position:relative;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.project-slider .project-slider-track::-webkit-scrollbar{display:none}
+.project-slider .project-slider-track .slide{display:block;position:relative;inset:auto;flex:0 0 100%;width:100%;min-width:100%;max-width:100%;height:100%;object-fit:cover;opacity:1;visibility:visible;transform:none;scroll-snap-align:start}
+.project-slider .slider-arrow,.project-slider .slider-dots{z-index:5}
+@media(min-width:650px){.project-slider{height:230px;min-height:230px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -504,7 +513,8 @@ body.auth-check .app{visibility:hidden}
 
 <main class="content"><div id="pagePullIndicator" aria-live="polite">Refreshing…</div>
 <section class="screen active" id="home">
- <div class="home-brand home-topbar"><div class="brandname">RFI <span>PRO</span></div><button class="profile-shortcut" type="button" onclick="showScreen('profile')" aria-label="Open profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path></svg></button></div>
+ <div class="home-brand home-topbar"><div class="brandname">RFI <span>PRO</span></div>
+ <div id="projectSlider" class="project-slider" aria-label="Project images" hidden></div><button class="profile-shortcut" type="button" onclick="showScreen('profile')" aria-label="Open profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path></svg></button></div>
  <div class="sectionhead"><h2>RFI Overview</h2><span class="muted" id="today"></span></div>
  <div class="feature-grid">
  <button class="feature-tile feature-rfi" onclick="openRfiArea()"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 13h6M10 17h6"/></svg></span><strong>RFI Generate</strong><small>Create inspection request &amp; PDF</small><span class="feature-arrow">↗</span></button>
@@ -697,13 +707,60 @@ const defaultSiteContacts=[
 {name:'Staff Name',designation:'QA / QC Engineer',phone:'',whatsapp:'',photo:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&crop=faces'},
 {name:'Staff Name',designation:'Safety Officer',phone:'',whatsapp:'',photo:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=faces'}
 ];
+
+async function loadPublicSiteContent(){
+ try{
+  const d=await rfiRpc('rfi_get_site_content',{});
+  renderPublicAbout(d?.about||{});
+  renderPublicContacts(Array.isArray(d?.contacts)&&d.contacts.length?d.contacts:defaultSiteContacts);
+  const images=Array.isArray(d?.slider_images)?d.slider_images.filter(x=>typeof x==='string'&&x.trim()):[];
+  renderProjectSlider(images);
+ }catch(e){renderPublicAbout({});renderPublicContacts(defaultSiteContacts);renderProjectSlider([]);console.error('Public site content load failed.',e);}
+}
+let slideIndex=0,projectSlideTimer=null;
+function stopProjectSliderAutoplay(){if(projectSlideTimer){clearInterval(projectSlideTimer);projectSlideTimer=null;}}
+function startProjectSliderAutoplay(){
+ stopProjectSliderAutoplay();
+ const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');
+ if(!track||track.querySelectorAll('.slide').length<2)return;
+ projectSlideTimer=setInterval(()=>{if(!document.hidden&&!box.hidden)goToProjectSlide(slideIndex+1);},3500);
+}
+function goToProjectSlide(next){
+ const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');if(!track)return;
+ const count=track.querySelectorAll('.slide').length;if(!count)return;
+ slideIndex=((Number(next)||0)%count+count)%count;
+ track.scrollTo({left:slideIndex*track.clientWidth,behavior:'smooth'});updateProjectSliderDots();
+}
+function updateProjectSliderDots(){
+ const box=$('projectSlider');if(box)box.querySelectorAll('.slider-dots button').forEach((b,i)=>b.classList.toggle('on',i===slideIndex));
+}
+function renderProjectSlider(images){
+ const box=$('projectSlider');if(!box)return;stopProjectSliderAutoplay();box.replaceChildren();slideIndex=0;
+ const list=Array.isArray(images)?images.filter(x=>typeof x==='string'&&x.trim()):[];
+ if(!list.length){box.hidden=true;return;}box.hidden=false;
+ const track=document.createElement('div');track.className='project-slider-track';
+ list.forEach((src,i)=>{const img=document.createElement('img');img.className='slide'+(i===0?' active':'');img.alt='Project image '+(i+1);img.draggable=false;img.decoding='async';img.loading=i===0?'eager':'lazy';img.src=src;track.appendChild(img);});
+ const dots=document.createElement('div');dots.className='slider-dots';dots.setAttribute('aria-label','Choose project image');
+ list.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className=i===0?'on':'';b.setAttribute('aria-label','Show image '+(i+1));b.addEventListener('click',()=>{goToProjectSlide(i);startProjectSliderAutoplay();});dots.appendChild(b);});
+ const prev=document.createElement('button');prev.type='button';prev.className='slider-arrow slider-prev';prev.setAttribute('aria-label','Previous image');prev.textContent='‹';
+ const next=document.createElement('button');next.type='button';next.className='slider-arrow slider-next';next.setAttribute('aria-label','Next image');next.textContent='›';
+ prev.addEventListener('click',()=>{goToProjectSlide(slideIndex-1);startProjectSliderAutoplay();});
+ next.addEventListener('click',()=>{goToProjectSlide(slideIndex+1);startProjectSliderAutoplay();});
+ let drag=null;
+ track.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={x:e.clientX,left:track.scrollLeft};stopProjectSliderAutoplay();try{track.setPointerCapture(e.pointerId);}catch(_){}});
+ track.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)track.scrollLeft=drag.left-dx;}});
+ const finish=()=>{if(!drag)return;drag=null;goToProjectSlide(Math.round(track.scrollLeft/Math.max(1,track.clientWidth)));startProjectSliderAutoplay();};
+ track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);
+ track.addEventListener('scroll',()=>{slideIndex=Math.max(0,Math.min(list.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));updateProjectSliderDots();},{passive:true});
+ box.append(track,prev,next,dots);startProjectSliderAutoplay();
+}
 function renderPublicAbout(a){const vals=[['Company Name',a.company],['Project Name',a.project],['Client Details',a.client],['Consultant & Contractor',a.consultant],['Project Location',a.location]];const el=document.querySelector('#about .about-copy');if(el)el.innerHTML=vals.filter(x=>x[1]).map(([k,v])=>'<p><strong>'+escAdmin(k)+':</strong> '+escAdmin(v).replace(/\n/g,'<br>')+'</p>').join('')||'<p>Project information will be updated soon.</p>';const credit=document.querySelector('#about .developer-credit strong');if(credit)credit.textContent=a.developer||'RFI Pro Development Team';}
 function renderPublicContacts(list){const el=document.querySelector('#contacts .contact-list');if(!el)return;el.innerHTML=list.map(c=>{const phone=String(c.phone||'').trim(),wa=String(c.whatsapp||'').replace(/\D/g,'');return '<div class="contact-card"><img class="contact-photo" src="'+escAdmin(c.photo||'')+'" alt="'+escAdmin(c.name)+'"><div class="contact-info"><strong>'+escAdmin(c.name)+'</strong><span>'+escAdmin(c.designation)+'</span></div><div class="contact-actions"><a class="call-action '+(phone?'':'is-disabled')+'" '+(phone?'href="tel:'+escAdmin(phone)+'"':'aria-disabled="true"')+' aria-label="Call '+escAdmin(c.name)+'" title="Call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 8.71a16 16 0 0 0 6 6l1.25-1.25a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg></a><a class="whatsapp '+(wa?'':'is-disabled')+'" '+(wa?'href="https://wa.me/'+wa+'" target="_blank" rel="noopener"':'aria-disabled="true"')+' aria-label="WhatsApp '+escAdmin(c.name)+'" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.6 1 1.4 1.7 2.4 2.2.3.2.5.1.7-.1l.7-.8c.2-.2.4-.3.7-.2l1.5.7c.3.1.4.3.4.5 0 .5-.2 1.1-.6 1.4-.5.4-1.1.6-1.7.5-1-.1-2.2-.6-3.5-1.7-1.2-1-2.1-2.3-2.4-3.3-.3-.9-.1-1.7.3-2.2z"/></svg></a></div></div>';}).join('')||'<p>No staff contacts added yet.</p>';}
 async function loadAdminSiteContent(){try{const d=await adminCall('rfi_admin_get_site_content');adminSiteAbout=d.about||{};adminSiteContacts=Array.isArray(d.contacts)?d.contacts:[];['Company','Project','Client','Consultant','Location','Developer'].forEach(k=>{const map={Company:'company',Project:'project',Client:'client',Consultant:'consultant',Location:'location',Developer:'developer'};const el=$('site'+k);if(el)el.value=adminSiteAbout[map[k]]||'';});adminSiteSliderImages=Array.isArray(d.slider_images)?d.slider_images:[];renderAdminSiteContacts();renderAdminSliderImages();}catch(e){toast(e.message||'Could not load site content.');}}
 function renderAdminSliderImages(){const el=$('adminSliderImages');if(!el)return;el.innerHTML=adminSiteSliderImages.map((src,i)=>'<div class="admin-slider-thumb"><img src="'+escAdmin(src)+'" alt="Slider image '+(i+1)+'"><span>Image '+(i+1)+'</span><button type="button" onclick="removeAdminSliderImage('+i+')">Remove</button></div>').join('')||'<p class="admin-muted">No slider images selected. Home slider will be hidden.</p>';}
 function addAdminSliderImages(input){const files=[...(input.files||[])];if(!files.length)return;if(adminSiteSliderImages.length+files.length>8){toast('Maximum 8 slider images allowed.');input.value='';return;}let done=0;files.forEach(file=>{if(!file.type.startsWith('image/')){done++;return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const w=1200,h=675,c=document.createElement('canvas');c.width=w;c.height=h;const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,w,h);adminSiteSliderImages.push(c.toDataURL('image/jpeg',.78));done++;renderAdminSliderImages();if(done===files.length)toast('Images ready. Click Publish Home Slider to save.');};img.onerror=()=>{done++;};img.src=reader.result;};reader.readAsDataURL(file);});input.value='';}
 function removeAdminSliderImage(i){adminSiteSliderImages.splice(i,1);renderAdminSliderImages();}
-async function publishAdminSlider(){try{await adminCall('rfi_admin_save_site_content',{p_about:adminSiteAbout||{},p_contacts:adminSiteContacts,p_slider_images:adminSiteSliderImages});toast('Home slider published.');}catch(e){toast(e.message||'Could not publish slider.');}}
+async function publishAdminSlider(){try{await adminCall('rfi_admin_save_site_content',{p_about:adminSiteAbout||{},p_contacts:adminSiteContacts,p_slider_images:adminSiteSliderImages});renderProjectSlider(adminSiteSliderImages);toast('Home slider published.');}catch(e){toast(e.message||'Could not publish slider.');}}
 function renderAdminSiteContacts(){$('adminSiteContactsList').innerHTML=adminSiteContacts.map((c,i)=>'<div class="admin-site-contact"><div><b>'+escAdmin(c.name)+'</b><small>'+escAdmin(c.designation)+' · '+escAdmin(c.phone||'No phone')+'</small></div><button onclick="editAdminContact('+i+')">Edit</button><button onclick="deleteAdminContact('+i+')">Delete</button></div>').join('')||'<p class="admin-muted">No contacts added.</p>';}
 function newAdminContact(){adminEditingContact=-1;['siteContactName','siteContactRole','siteContactPhone','siteContactWhatsapp','siteContactPhoto'].forEach(id=>$(id).value='');}
 function editAdminContact(i){const c=adminSiteContacts[i];if(!c)return;adminEditingContact=i;$('siteContactName').value=c.name||'';$('siteContactRole').value=c.designation||'';$('siteContactPhone').value=c.phone||'';$('siteContactWhatsapp').value=c.whatsapp||'';$('siteContactPhoto').value=c.photo||'';}
