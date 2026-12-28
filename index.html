@@ -398,6 +398,33 @@ body.auth-check .app{visibility:hidden}
 .admin-dpr-table-wrap tbody tr:nth-child(even){background:#22272b}
 .admin-doc{padding:12px 3px;border-bottom:1px solid #363c41}
 .admin-doc strong{display:block;font-size:11px}.admin-doc small{display:block;margin-top:4px;color:#a5adb4;font-size:9px;overflow-wrap:anywhere}
+
+#dpr{padding:0 0 25px!important;overflow:visible!important}
+.dpr-statement-shell{width:100%;height:calc(100dvh - 82px);min-height:440px;display:flex;flex-direction:column;background:#111416;border:1px solid #343a40;border-radius:12px;overflow:hidden}
+.dpr-fixed-head{position:sticky;top:0;z-index:30;min-height:58px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:0 12px;background:#080909;border-bottom:1px solid #3a3028;box-shadow:0 4px 14px #0007}
+.dpr-fixed-head strong{text-align:center;color:#f5a052;font-size:12px;letter-spacing:.35px;line-height:1.35}
+.dpr-back,.dpr-reload{border:0;background:transparent;color:#f5a052;font-weight:800;font-size:11px;padding:9px 2px}.dpr-reload{font-size:18px}
+.dpr-subhead{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:#1a2025;color:#e9edf0;font-size:10px;border-bottom:1px solid #3b4248}
+.dpr-subhead span:last-child{color:#f5a052;white-space:nowrap}
+.dpr-filterbar{display:flex;gap:7px;padding:9px;background:#15191c;border-bottom:1px solid #333a40}
+.dpr-filterbar input{min-width:0;margin:0;padding:9px;border:1px solid #414950;border-radius:8px;background:#0d1012;color:#f3f4f5;font-size:10px}
+.dpr-filterbar input:first-child{flex:1}
+.dpr-filterbar input[type=date]{width:125px}
+.dpr-sheet-viewport{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.dpr-statement-table{border-collapse:separate;border-spacing:0;min-width:1900px;width:max-content;color:#e9edf0;font-size:10px}
+.dpr-statement-table th{position:sticky;top:0;z-index:10;background:#30271f;color:#ffb16e;font-weight:850;text-align:left;white-space:normal;min-width:112px;max-width:190px;padding:12px 10px;border-right:1px solid #514033;border-bottom:2px solid #f19a4c;line-height:1.35}
+.dpr-statement-table th:first-child{left:0;z-index:12;min-width:58px}
+.dpr-statement-table td{background:#191e22;padding:11px 10px;white-space:normal;min-width:112px;max-width:220px;border-right:1px solid #343b40;border-bottom:1px solid #343b40;line-height:1.4}
+.dpr-statement-table td:first-child{position:sticky;left:0;z-index:3;min-width:58px;background:#22282d;color:#f5a052;font-weight:800}
+.dpr-statement-table tbody tr:nth-child(even) td{background:#20262a}
+.dpr-statement-table tbody tr:nth-child(even) td:first-child{background:#293137}
+.dpr-empty-cell{text-align:center!important;padding:28px!important;color:#aab2b9!important}
+.dpr-scroll-hint{padding:8px;text-align:center;background:#0c0f11;color:#8d969e;font-size:9px;border-top:1px solid #30363b}
+.admin-dpr-table-wrap{max-height:65vh;overflow:auto}
+.admin-dpr-table-wrap th{position:sticky;top:0;z-index:4;min-width:105px;max-width:180px;white-space:normal;line-height:1.3}
+.admin-dpr-table-wrap th:first-child{left:0;z-index:5}
+.admin-dpr-table-wrap td:first-child{position:sticky;left:0;background:#252b30;z-index:2}
+@media(max-width:480px){.dpr-fixed-head{min-height:55px;padding:0 9px}.dpr-fixed-head strong{font-size:10px}.dpr-filterbar input[type=date]{width:112px}.dpr-statement-shell{height:calc(100dvh - 74px)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -461,9 +488,13 @@ body.auth-check .app{visibility:hidden}
 <section class="screen" id="attendance"><div class="page-title">Attendance</div><p class="page-desc">Staff attendance and daily check-in.</p><div class="attendance-coming-card"><div class="attendance-icon">◷</div><span class="coming-pill">COMING SOON</span><h2>Attendance Management</h2><p>Daily attendance, check-in time and attendance history will be available here.</p><button type="button" class="secondary" disabled>Attendance Not Available Yet</button></div></section>
 
 <section class="screen" id="dpr">
- <div class="page-title">DPR View</div><p class="page-desc">Daily progress and delay reports for this project.</p>
- <div class="record-tools dpr-tools"><input id="dprSearch" placeholder="Search DPR No..." oninput="renderDprList()"><input id="dprDateFilter" type="date" aria-label="Filter DPR by date" onchange="renderDprList()"></div>
- <div class="file-list" id="dprFileList"><div class="empty">No data</div></div>
+ <div class="dpr-statement-shell">
+  <div class="dpr-fixed-head"><button type="button" class="dpr-back" onclick="showScreen('home')">← Back</button><strong>DAILY PROGRESS REPORT (DPR)</strong><button type="button" class="dpr-reload" onclick="loadUserDprRows()">↻</button></div>
+  <div class="dpr-subhead"><span>Project Daily Work Statement</span><span id="dprRowCount">Loading…</span></div>
+  <div class="dpr-filterbar"><input id="dprStatementSearch" placeholder="Search date, work, contractor, location…" oninput="renderUserDprRows()"><input id="dprStatementDate" type="date" onchange="renderUserDprRows()"></div>
+  <div class="dpr-sheet-viewport"><table class="dpr-statement-table" id="userDprTable"><thead></thead><tbody><tr><td>Loading DPR data…</td></tr></tbody></table></div>
+  <div class="dpr-scroll-hint">↔ Scroll left / right to view all columns · Scroll up / down for more records</div>
+ </div>
 </section>
 <section class="screen" id="drawings">
  <div class="page-title">Project Drawings</div><p class="page-desc">Approved project drawings and PDF revisions.</p>
@@ -588,7 +619,7 @@ let adminDprCache=[];
 function parseDprText(raw){const lines=raw.trim().split(/\r?\n/).filter(Boolean);if(lines.length<2)throw new Error('Paste headings and at least one data row.');const delim=lines[0].includes('\t')?'\t':',';const split=line=>line.split(delim).map(v=>v.trim().replace(/^"|"$/g,''));const headers=split(lines[0]);return lines.slice(1).map(line=>{const vals=split(line),obj={};headers.forEach((h,i)=>obj[h||('Column '+(i+1))]=vals[i]||'');return {date:obj.Date||obj.date||new Date().toISOString().slice(0,10),...obj};});}
 async function adminImportDprPaste(){try{const rows=parseDprText($('adminDprPaste').value);await adminCall('rfi_admin_save_dpr_rows',{p_rows:rows});toast(rows.length+' DPR rows imported.');$('adminDprPaste').value='';await loadAdminDprRows();}catch(e){toast(e.message||'Import failed.');}}
 async function adminImportDprFile(input){const f=input.files[0];if(!f)return;try{const rows=parseDprText(await f.text());await adminCall('rfi_admin_save_dpr_rows',{p_rows:rows});toast(rows.length+' DPR rows imported.');await loadAdminDprRows();}catch(e){toast(e.message||'CSV import failed.');}finally{input.value='';}}
-async function loadAdminDprRows(){try{adminDprCache=await adminCall('rfi_admin_dpr_rows');const rows=adminDprCache.map(x=>x.data);if(!rows.length){$('adminDprTable').innerHTML='<tbody><tr><td>No DPR rows yet. Import your Excel data above.</td></tr></tbody>';return;}const cols=Object.keys(rows[0]);$('adminDprTable').innerHTML='<thead><tr>'+cols.map(c=>'<th>'+escAdmin(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+escAdmin(r[c])+'</td>').join('')+'</tr>').join('')+'</tbody>';}catch(e){$('adminDprTable').textContent=e.message||'Could not load DPR rows.';}}
+async function loadAdminDprRows(){try{adminDprCache=await adminCall('rfi_admin_dpr_rows');const rows=adminDprCache.map(x=>x.data);$('adminDprTable').innerHTML='<thead><tr>'+DPR_COLUMNS.map(c=>'<th>'+escAdmin(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr>'+DPR_COLUMNS.map(c=>'<td>'+escAdmin(dprCellValue(r,c,i))+'</td>').join('')+'</tr>').join('')+'</tbody>';if(!rows.length)$('adminDprTable').querySelector('tbody').innerHTML='<tr><td colspan="'+DPR_COLUMNS.length+'">No DPR rows yet. Import Excel data above.</td></tr>';}catch(e){$('adminDprTable').textContent=e.message||'Could not load DPR rows.';}}
 async function adminResetPassword(id){const p=prompt('New password (minimum 8 characters):');if(p===null)return;try{await adminCall('rfi_admin_set_password',{p_user_id:id,p_new_password:p});toast('Password reset; user must login again.');await loadAdminPanel();}catch(e){toast(e.message||'Reset failed.');}}
 async function adminToggleUser(id,active){if(!confirm(active?'Enable this account?':'Disable account and end its sessions?'))return;try{await adminCall('rfi_admin_set_active',{p_user_id:id,p_active:active});await loadAdminPanel();}catch(e){toast(e.message||'Action failed.');}}
 async function adminDeleteUser(id){if(!confirm('Permanently delete this account?'))return;try{await adminCall('rfi_admin_delete_user',{p_user_id:id});await loadAdminPanel();}catch(e){toast(e.message||'Delete failed.');}}
@@ -597,7 +628,7 @@ async function loadAdminDocuments(){try{const res=await fetch(ADMIN_API,{headers
 async function adminDeleteDocument(id){if(!confirm('Delete this document?'))return;try{const res=await fetch(ADMIN_API,{method:'DELETE',headers:{Authorization:'Bearer '+localStorage.getItem(RFI_SESSION_KEY),'Content-Type':'application/json'},body:JSON.stringify({id})});const d=await res.json();if(!res.ok)throw new Error(d.error||'Delete failed.');await loadAdminDocuments();await loadAdminPanel();}catch(e){toast(e.message||'Delete failed.');}}
 setInterval(async()=>{const t=localStorage.getItem(RFI_SESSION_KEY);if(t&&rfiAccount){try{await rfiRpc('rfi_heartbeat',{p_token_hash:await hashRfiToken(t),p_user_agent:navigator.userAgent});}catch(e){console.warn(e);}}},60000);
 
-function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('screen_view',{screen:name});if(name==='dpr'&&rfiAccount&&rfiAccount.can_view_dpr===false){toast('DPR access is disabled for your account.');return;}if(name==='admin'&&(!rfiAccount||!['admin','super_admin'].includes(rfiAccount.role))){toast('Administrator access required.');return;}if(name==='admin')loadAdminPanel();if(name==='profile'){const p=$('profileNameInput');if(p)p.value=currentStaffName;$('profileDisplayName').textContent=currentStaffName;$('profileInitials').textContent=currentStaffName.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();renderProfileRfis();}if(name==='records')renderRecords();
+function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('screen_view',{screen:name});if(name==='dpr'&&rfiAccount&&rfiAccount.can_view_dpr===false){toast('DPR access is disabled for your account.');return;}if(name==='admin'&&(!rfiAccount||!['admin','super_admin'].includes(rfiAccount.role))){toast('Administrator access required.');return;}if(name==='admin')loadAdminPanel();if(name==='dpr')loadUserDprRows();if(name==='profile'){const p=$('profileNameInput');if(p)p.value=currentStaffName;$('profileDisplayName').textContent=currentStaffName;$('profileInitials').textContent=currentStaffName.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();renderProfileRfis();}if(name==='records')renderRecords();
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
   screen.classList.toggle('active',active);
@@ -644,6 +675,13 @@ function sendChat(message){const q=String(message||'').trim();if(!q)return;const
 const dprRecords=[];const drawingRecords=[];
 let sharedDocuments=[];
 async function loadSharedDocuments(){try{const res=await fetch(ADMIN_API,{headers:{Authorization:'Bearer '+localStorage.getItem(RFI_SESSION_KEY)}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not load shared files.');sharedDocuments=data.documents||[];renderDprList();renderDrawingList();}catch(e){$('dprFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';$('drawingFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
+
+const DPR_COLUMNS=['Sr. No.','Date','Shift','Work Type','Work Location','Component & Activity','Work Description','Contractor','Skilled Labour','Unskilled Labour','Total Labour (Automatic)','Qty / Output','Status','Responsible Person','Remarks'];
+let userDprCache=[];
+function dprValue(row,label){const aliases={'Sr. No.':['Sr. No.','Sr No','sr_no'],'Date':['Date','date'],'Shift':['Shift','shift'],'Work Type':['Work Type','work_type'],'Work Location':['Work Location','location'],'Component & Activity':['Component & Activity','Component Activity','component_activity'],'Work Description':['Work Description','description'],'Contractor':['Contractor','contractor'],'Skilled Labour':['Skilled Labour','skilled_labour'],'Unskilled Labour':['Unskilled Labour','unskilled_labour'],'Total Labour (Automatic)':['Total Labour (Automatic)','Total Labour','total_labour'],'Qty / Output':['Qty / Output','Qty','Output','qty_output'],'Status':['Status','status'],'Responsible Person':['Responsible Person','RESPONSIBLE PERSON','responsible_person'],'Remarks':['Remarks','remarks']};for(const k of aliases[label]||[label])if(row[k]!==undefined&&row[k]!==null)return row[k];return '';}
+function dprCellValue(row,label,index){if(label==='Sr. No.')return dprValue(row,label)||index+1;if(label==='Total Labour (Automatic)'){const v=dprValue(row,label);if(v!==''&&v!==null)return v;const a=Number(dprValue(row,'Skilled Labour'))||0,b=Number(dprValue(row,'Unskilled Labour'))||0;return a+b;}return dprValue(row,label);}
+function renderUserDprRows(){const q=($('dprStatementSearch')?.value||'').toLowerCase(),date=$('dprStatementDate')?.value||'';const rows=userDprCache.filter(x=>{const r=x.data||{};return(!date||String(dprValue(r,'Date')).slice(0,10)===date)&&(!q||DPR_COLUMNS.some(c=>String(dprValue(r,c)).toLowerCase().includes(q)));});$('dprRowCount').textContent=rows.length+' records';$('userDprTable').innerHTML='<thead><tr>'+DPR_COLUMNS.map(c=>'<th>'+escapeHtml(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,i)=>'<tr>'+DPR_COLUMNS.map(c=>'<td>'+escapeHtml(dprCellValue(x.data||{},c,i))+'</td>').join('')+'</tr>').join('')+'</tbody>';if(!rows.length)$('userDprTable').querySelector('tbody').innerHTML='<tr><td colspan="'+DPR_COLUMNS.length+'" class="dpr-empty-cell">No DPR records found.</td></tr>';}
+async function loadUserDprRows(){try{const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Please login again.');userDprCache=await rfiRpc('rfi_user_dpr_rows',{p_token_hash:await hashRfiToken(token)});renderUserDprRows();}catch(e){$('userDprTable').innerHTML='<thead><tr>'+DPR_COLUMNS.map(c=>'<th>'+escapeHtml(c)+'</th>').join('')+'</tr></thead><tbody><tr><td colspan="'+DPR_COLUMNS.length+'" class="dpr-empty-cell">'+escapeHtml(e.message||'Could not load DPR.')+'</td></tr></tbody>';}}
 function renderDprList(){const q=($('dprSearch')?.value||'').toLowerCase(),date=$('dprDateFilter')?.value||'';const list=sharedDocuments.filter(x=>x.category==='dpr'&&(!q||(x.title+' '+x.file_name+' '+(x.revision||'')).toLowerCase().includes(q))&&(!date||x.revision===date||x.created_at.slice(0,10)===date));$('dprFileList').innerHTML=list.length?list.map(x=>'<div class="file-item"><span><b>'+escapeHtml(x.title)+'</b><br><small>'+escapeHtml(x.revision||x.created_at.slice(0,10))+' · '+escapeHtml(x.file_name)+'</small></span><a href="'+x.signed_url+'" target="_blank" rel="noopener">View File</a></div>').join(''):'<div class="empty">No DPR uploaded yet</div>';}
 function renderDrawingList(){const q=($('drawingSearch')?.value||'').toLowerCase();const list=sharedDocuments.filter(x=>x.category==='drawing'&&(x.title+' '+x.file_name+' '+(x.revision||'')).toLowerCase().includes(q));$('drawingFileList').innerHTML=list.length?list.map(x=>'<div class="file-item"><span><b>'+escapeHtml(x.title)+'</b><br><small>'+escapeHtml(x.revision||'Latest revision')+' · '+escapeHtml(x.file_name)+'</small></span><a href="'+x.signed_url+'" target="_blank" rel="noopener">Open</a></div>').join(''):'<div class="empty">No drawings uploaded yet</div>';}
 
