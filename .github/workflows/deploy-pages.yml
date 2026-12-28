@@ -1,5 +1,7 @@
 name: Deploy RFI Pro to GitHub Pages
 
+# Fresh push runs create a single Pages artifact; do not retry artifact-upload failures.
+
 on:
   push:
     branches: [main]
