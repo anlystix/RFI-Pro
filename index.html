@@ -496,7 +496,7 @@ body.auth-check .app{visibility:hidden}
 @media(min-width:650px){.project-slider{height:230px;min-height:230px}}
 /* Group Chat */
 .group-chat-tile{background:linear-gradient(145deg,#242b2d,#171b1d);border-color:#3d494a}.group-chat-tile .feature-icon{background:#243b36;color:#70d6ad}
-.group-chat-head{display:flex;align-items:center;gap:12px;padding:12px 4px 16px;border-bottom:1px solid #34383c}.group-chat-head>button{border:0;background:#272b2e;color:#fff;border-radius:12px;width:40px;height:40px;font-size:23px}
+.group-chat-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 4px 12px;border-bottom:1px solid #34383c}.group-chat-head>button{position:absolute;left:4px;top:6px;border:0;background:#272b2e;color:#fff;border-radius:12px;width:40px;height:40px;font-size:23px}.group-chat-heading{font-size:17px;font-weight:800;color:#fff}
 .group-chat-title{display:flex;flex-direction:column;gap:3px;flex:1}.group-chat-title strong{font-size:17px;color:#fff}.group-chat-title small{font-size:11px;color:#9ca5ab}.group-online-dot{width:9px;height:9px;border-radius:50%;background:#31c48d}
 .group-chat-locked{margin:50px 8px 0;padding:30px 20px;text-align:center;border:1px solid #41464a;border-radius:22px;background:linear-gradient(145deg,#222629,#17191b)}.group-lock-icon{font-size:38px;margin-bottom:12px}.group-chat-locked h2{font-size:20px;margin:0 0 9px;color:#fff}.group-chat-locked p{font-size:13px;color:#c4cbd0;line-height:1.6}.group-chat-locked small{font-size:11px;color:#e6a15e}
 .group-chat-body{display:flex;flex-direction:column;height:calc(100dvh - 160px);min-height:420px}.group-chat-notice{margin:12px 0;padding:9px 12px;border-radius:12px;background:#29251f;color:#d9a36e;text-align:center;font-size:10px;line-height:1.5}
@@ -545,7 +545,7 @@ body.auth-check .app{visibility:hidden}
 <div class="footnote">© 2026 Riyaz-Dev. All Rights Reserved.</div>
 </section>
 <section class="screen" id="groupChat">
- <div class="group-chat-head"><button type="button" onclick="showScreen('home')">←</button><div class="group-chat-title"><strong>Group Chat</strong><small>RFI Pro Project Group</small></div><span class="group-online-dot"></span></div>
+ <div class="group-chat-head"><button type="button" onclick="showScreen('home')" aria-label="Back">←</button><strong class="group-chat-heading">Chat</strong></div>
  <div id="groupChatLocked" class="group-chat-locked" hidden><div class="group-lock-icon">🔒</div><h2>Chat Access Locked</h2><p>Admin permission is required to join this project group.</p><small>Contact your project Admin to request access.</small></div>
  <div id="groupChatBody" class="group-chat-body" hidden><div class="group-chat-notice">Messages and media are automatically removed after 7 days. Pinned messages stay until unpinned.</div><div id="groupChatMessages" class="group-chat-messages"><div class="group-chat-loading">Loading messages…</div></div><form class="group-chat-compose" onsubmit="sendGroupChatMessage(event)"><textarea id="groupChatInput" rows="1" maxlength="4000" placeholder="Message the project group…"></textarea><button type="submit" aria-label="Send message">➤</button></form></div>
 </section>
