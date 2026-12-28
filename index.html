@@ -544,7 +544,7 @@ body.auth-check .app{visibility:hidden}
   <div class="admin-stat"><span class="admin-stat-icon offline">◌</span><strong id="adminOffline">—</strong><span>Offline users</span></div>
   <div class="admin-stat"><span class="admin-stat-icon docs">▤</span><strong id="adminDocs">—</strong><span>DPR / Drawings</span></div>
  </div>
- <div class="admin-tabs" id="adminTabs"><button class="active" onclick="adminTab('users',this)">Users</button><button onclick="adminTab('rfi',this)">RFI</button><button onclick="adminTab('files',this)">DPR</button><button onclick="adminTab('activity',this)">Activity</button><button onclick="adminTab('about',this)">About</button><button onclick="adminTab('contact',this)">Contact</button><button onclick="adminTab('slider',this)">Slider</button></div>
+ <div class="admin-tabs" id="adminTabs"><button class="active" onclick="adminTab('users',this)">Users</button><button onclick="adminTab('rfi',this)">RFI</button><button onclick="adminTab('files',this)">DPR</button><button onclick="adminTab('activity',this)">Activity</button><button onclick="adminTab('slider',this)">Slider</button><button onclick="adminTab('contact',this)">Contact</button><button onclick="adminTab('about',this)">About</button></div>
  <div id="adminUsersPane" class="admin-pane">
   <div class="admin-section-heading"><div><h3>User management</h3><p>Create accounts and manage permissions.</p></div><span class="admin-count" class="admin-user-count">Accounts</span></div>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
@@ -931,7 +931,7 @@ async function refreshCurrentScreen(){
     else if(tab==='rfi')await loadAdminRfis();
     else if(tab==='files'){await loadAdminDocuments();await loadAdminDprRows();}
     else if(tab==='activity')await loadAdminActivity();
-    else if(tab==='site')await loadAdminSiteContent();
+    else if(['about','contact','slider'].includes(tab))await loadAdminSiteContent();
    }
   }else if(name==='profile'){
    const sub=currentProfileSubpage();
