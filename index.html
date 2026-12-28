@@ -440,6 +440,7 @@ body.auth-check .app{visibility:hidden}
 .profile-topbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:13px 15px;margin:-4px -2px 18px;background:#101214;border:1px solid #343a40;border-radius:12px;color:#f4a15b}.profile-topbar button{justify-self:start;border:0;background:transparent;color:#f4a15b;font-size:12px;font-weight:800;padding:5px 0}.profile-topbar strong{justify-self:center;color:#f4a15b;font-size:15px}.profile-identity-card{position:relative;display:flex;align-items:center;gap:13px;padding:16px;margin-bottom:14px}.profile-identity-text{min-width:0;flex:1}.profile-edit-trigger{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #454d55;border-radius:10px;background:#252a2e;color:#f5a15c}.profile-edit-trigger svg{width:18px;height:18px}.profile-editor{margin:0 0 14px}.profile-editor[hidden],.profile-expand-section[hidden]{display:none!important}.profile-menu{display:flex;flex-direction:column;gap:9px}.profile-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:15px 14px;border:1px solid #343a40;border-radius:12px;background:linear-gradient(145deg,#1d2226,#171a1d);color:#f4f5f6}.profile-menu-item span{display:flex;flex-direction:column;gap:4px}.profile-menu-item b{font-size:13px;font-weight:800}.profile-menu-item small{font-size:10px;color:#929ba5}.profile-menu-item i{font-style:normal;font-size:22px;color:#f5a15c}.profile-menu-item:active{transform:scale(.99)}.profile-expand-section{padding:12px 13px;border:1px solid #343a40;border-top:0;border-radius:0 0 12px 12px;background:#171a1d}.profile-admin-entry{padding:0;margin:0;background:transparent;border:0}.profile-admin-entry .profile-menu-item{border-color:#59402c;background:linear-gradient(145deg,#292019,#1d1a18)}.profile-logout-item{border-color:#513333}.profile-logout-item i{color:#f08080}
 #profile{width:100%!important;max-width:none!important;min-height:calc(100dvh - 64px);padding:0 0 32px!important;margin:0!important}#profile .profile-topbar{width:100%;margin:0 0 20px;border-radius:0 0 12px 12px;padding:15px 18px}#profileHomePage,#profileEditPage,#profileRfiPage,#profileSupportPage,#profileSettingsPage{width:100%;max-width:100%;min-height:calc(100dvh - 70px)}.profile-subpage[hidden]{display:none!important}.profile-subpage{animation:profilePageIn .22s ease}@keyframes profilePageIn{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}.profile-edit-photo{display:flex;align-items:center;gap:16px;padding:18px;margin:0 0 14px;border:1px solid #343a40;border-radius:14px;background:#1b1f22}.profile-edit-photo .profile-icon{width:76px;height:76px;flex:0 0 76px;overflow:hidden}.profile-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.profile-photo-pick{display:inline-flex;padding:10px 15px;border-radius:9px;background:#292e32;border:1px solid #505961;color:#f5a15c;font-size:12px;font-weight:800;cursor:pointer}.profile-support-card{padding:22px;border:1px solid #373d42;border-radius:16px;background:linear-gradient(145deg,#202529,#171a1d)}.profile-support-mark{font-size:11px;letter-spacing:2px;color:#f5a15c;font-weight:900}.profile-support-card h2{font-size:22px;margin:18px 0 12px}.profile-support-card p{font-size:13px;line-height:1.85;color:#c3c9ce}.profile-support-card .profile-support-sign{color:#f5a15c;font-weight:800}.profile-support-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.profile-support-actions a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:850;color:#fff;background:#f28b32}.profile-support-actions a:first-child{background:#1d7b55}@media(min-width:700px){#profile{padding:0 24px 36px!important}#profile .profile-topbar{border-radius:12px;margin-top:14px}#profileHomePage,#profileEditPage,#profileRfiPage,#profileSupportPage,#profileSettingsPage{max-width:900px;margin-left:auto;margin-right:auto}}
 .profile-crop-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(7px)}.profile-crop-overlay[hidden]{display:none!important}.profile-crop-dialog{width:min(100%,390px);padding:20px;border:1px solid #41484e;border-radius:18px;background:#191d20;color:#fff;box-shadow:0 22px 70px #0009}.profile-crop-dialog h3{margin:0 0 6px}.profile-crop-dialog p{font-size:12px;color:#9da6ad;margin:0 0 16px}.profile-crop-window{width:min(70vw,260px);height:min(70vw,260px);margin:0 auto 18px;overflow:hidden;border-radius:50%;background:#101214;border:2px solid #f39a4d;display:flex;align-items:center;justify-content:center}.profile-crop-window img{width:100%;height:100%;object-fit:cover;transform-origin:center;user-select:none;pointer-events:none}.profile-crop-zoom{display:flex;align-items:center;gap:12px;font-size:12px;color:#e7e7e7}.profile-crop-zoom input{flex:1;accent-color:#f39a4d}.profile-crop-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.admin-user-row{display:flex;align-items:center;gap:11px}.admin-user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#30363b;border:1px solid #555d64;color:#f5a15c;font-size:13px;font-weight:900}.admin-user-avatar img{width:100%;height:100%;object-fit:cover}.admin-user-identity{flex:1;min-width:0}
+#pagePullIndicator{position:fixed;z-index:9998;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-160%);opacity:0;pointer-events:none;padding:9px 16px;border:1px solid #f28b32;border-radius:999px;background:#1b1f22;color:#fff;font-size:12px;font-weight:800;box-shadow:0 5px 22px #0006;transition:transform .2s ease,opacity .2s ease}#pagePullIndicator.visible{transform:translate(-50%,0);opacity:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -461,7 +462,7 @@ body.auth-check .app{visibility:hidden}
 </div>
 <div class="app">
 
-<main class="content">
+<main class="content"><div id="pagePullIndicator" aria-live="polite">Refreshing…</div>
 <section class="screen active" id="home">
  <div class="home-brand home-topbar"><div class="brandname">RFI <span>PRO</span></div><button class="profile-shortcut" type="button" onclick="showScreen('profile')" aria-label="Open profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path></svg></button></div>
  <div class="project-slider" aria-label="Project images">
@@ -898,6 +899,69 @@ updateCalcFields();loadEngineerNotes();renderDprList();renderDrawingList();rende
  window.addEventListener('pageshow',()=>{lastY=window.scrollY||0;show();updateKeyboard();});
 })();
 
+
+// Pull down to refresh the CURRENT screen only. Never reload the document or reset auth.
+let pagePullStart=null,pagePullBusy=false,pagePullArmed=false;
+function currentProfileSubpage(){return ['profileEditPage','profileRfiPage','profileSupportPage','profileSettingsPage'].find(id=>$(id)&&!$(id).hidden)||'profileHomePage';}
+async function refreshCurrentScreen(){
+ if(pagePullBusy)return;pagePullBusy=true;
+ const screen=document.querySelector('.screen.active');const name=screen?.id||'home';
+ const indicator=$('pagePullIndicator');if(indicator){indicator.classList.add('visible');indicator.textContent='Refreshing…';}
+ try{
+  if(name==='home'){updateStats();}
+  else if(name==='records'){renderRecords();}
+  else if(name==='dpr'){await loadUserDprRows();}
+  else if(name==='contacts'||name==='about'){await loadPublicSiteContent();}
+  else if(name==='admin'){
+   if($('adminUserActivityPane')&&!$('adminUserActivityPane').hidden&&adminSelectedUserId){await loadAdminUserActivity(adminSelectedUserId);}
+   else if($('adminUserDetailPane')&&!$('adminUserDetailPane').hidden&&adminSelectedUserId){openAdminUserDetail(adminSelectedUserId);}
+   else{
+    const active=[...document.querySelectorAll('.admin-tabs button')].find(b=>b.classList.contains('active'));
+    const tab=active?.getAttribute('onclick')?.match(/adminTab\('([^']+)'/)?.[1]||'users';
+    if(tab==='users')await loadAdminPanel();
+    else if(tab==='rfi')await loadAdminRfis();
+    else if(tab==='files'){await loadAdminDocuments();await loadAdminDprRows();}
+    else if(tab==='activity')await loadAdminActivity();
+    else if(tab==='site')await loadAdminSiteContent();
+   }
+  }else if(name==='profile'){
+   const sub=currentProfileSubpage();
+   if(sub==='profileRfiPage')renderProfileRfis();
+   else if(sub==='profileHomePage'){
+    $('profileDisplayName').textContent=currentStaffName;
+    renderProfileAvatar($('profileInitials'),rfiAccount?.avatar_data,currentStaffName);
+   }
+  }
+  if(indicator){indicator.textContent='Updated';setTimeout(()=>indicator.classList.remove('visible'),850);}
+ }catch(e){if(indicator){indicator.textContent='Refresh failed';setTimeout(()=>indicator.classList.remove('visible'),1400);}toast(e.message||'Could not refresh this page.');}
+ finally{pagePullBusy=false;pagePullArmed=false;}
+}
+(function installPagePullRefresh(){
+ const threshold=82;
+ document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||pagePullBusy)return;
+  const active=document.querySelector('.screen.active');if(!active)return;
+  if(e.target.closest('input,textarea,select,button,[contenteditable="true"],.profile-crop-overlay'))return;
+  const scrollable=e.target.closest('[data-no-pull-refresh],.table-scroll,.dpr-table-wrap,.chat-stream');
+  if(scrollable&&scrollable.scrollTop>0)return;
+  pagePullStart={x:e.touches[0].clientX,y:e.touches[0].clientY,screen:active.id};
+  pagePullArmed=false;
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!pagePullStart||pagePullBusy||!e.touches.length)return;
+  const dx=e.touches[0].clientX-pagePullStart.x,dy=e.touches[0].clientY-pagePullStart.y;
+  if(dy>12&&Math.abs(dy)>Math.abs(dx)*1.25&&window.scrollY<=2)pagePullArmed=true;
+ },{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(!pagePullStart)return;
+  const start=pagePullStart;pagePullStart=null;
+  if(!pagePullArmed||!e.changedTouches.length)return;
+  const dy=e.changedTouches[0].clientY-start.y;
+  const active=document.querySelector('.screen.active');
+  if(active&&active.id===start.screen&&dy>=threshold&&window.scrollY<=2)refreshCurrentScreen();
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{pagePullStart=null;pagePullArmed=false;},{passive:true});
+})();
 let slideIndex=0;setInterval(()=>{const slides=[...document.querySelectorAll('.project-slider .slide')],dots=[...document.querySelectorAll('.slider-dots i')];if(!slides.length)return;slides[slideIndex].classList.remove('active');dots[slideIndex].classList.remove('on');slideIndex=(slideIndex+1)%slides.length;slides[slideIndex].classList.add('active');dots[slideIndex].classList.add('on');},4000);
 </script>
 </body></html>
