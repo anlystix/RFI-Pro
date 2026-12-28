@@ -846,7 +846,7 @@ function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('scree
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
   screen.classList.toggle('active',active);
-  if(active&&name!=='home'&&name!=='assistant'&&name!=='dpr'&&name!=='create'&&name!=='contacts'&&name!=='about'&&name!=='profile'){
+  if(active&&name!=='home'&&name!=='assistant'&&name!=='dpr'&&name!=='create'&&name!=='contacts'&&name!=='about'&&name!=='profile'&&name!=='groupChat'){
    let back=screen.querySelector(':scope > .screen-back');
    if(!back){
     back=document.createElement('button');
