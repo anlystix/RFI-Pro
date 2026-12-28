@@ -862,14 +862,15 @@ async function loadGroupChatMessages(){
   if(!Array.isArray(rows))throw new Error('Unexpected message response from server.');
   box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';
   box.querySelectorAll('[data-pin-id]').forEach(btn=>btn.addEventListener('click',()=>toggleGroupChatPin(btn.dataset.pinId,btn.dataset.pinValue==='true')));
-  for(const el of box.querySelectorAll('.chat-media')){
+  const mediaEls=[...box.querySelectorAll('.chat-media')];
+  await Promise.all(mediaEls.map(async el=>{
    const {data,error}=await authClient.storage.from('rfi-group-chat').createSignedUrl(el.dataset.path,3600);
-   if(error){el.textContent='Attachment unavailable';continue;}
+   if(error){el.textContent='Attachment unavailable';return;}
    const url=data.signedUrl;
-   if((el.dataset.type||'').startsWith('image/'))el.innerHTML='<img class="media-preview" src="'+url+'" alt="'+escAdmin(el.dataset.name)+'">';
+   if((el.dataset.type||'').startsWith('image/'))el.innerHTML='<img class="media-preview" loading="lazy" decoding="async" src="'+url+'" alt="'+escAdmin(el.dataset.name)+'">';
    else if((el.dataset.type||'').startsWith('video/'))el.innerHTML='<video controls preload="metadata" src="'+url+'"></video>';
    else el.innerHTML='<a class="media-link" href="'+url+'" target="_blank" rel="noopener">📎 '+escAdmin(el.dataset.name)+'</a>';
-  }
+  }));
   box.dataset.loaded='true';
   box.scrollTop=box.scrollHeight;
  }catch(e){
@@ -881,7 +882,37 @@ async function loadGroupChatMessages(){
 async function toggleGroupChatPin(id,pinned){try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_pin',{p_token_hash:await hashRfiToken(token),p_message_id:id,p_pinned:pinned});await loadGroupChatMessages();}catch(e){toast(e.message||'Could not update pin.');}}
 let groupChatAttachment=null;
 function setGroupChatAttachment(input){groupChatAttachment=input.files&&input.files[0]||null;const label=$('groupChatAttachmentName');label.hidden=!groupChatAttachment;label.textContent=groupChatAttachment?groupChatAttachment.name+' · '+(groupChatAttachment.size/1024/1024).toFixed(1)+' MB':'';if(groupChatAttachment&&groupChatAttachment.size>20*1024*1024){toast('Maximum attachment size is 20 MB.');input.value='';groupChatAttachment=null;label.hidden=true;}}
-async function sendGroupChatMessage(event){event.preventDefault();const input=$('groupChatInput'),message=input.value.trim(),file=groupChatAttachment;if(!message&&!file)return;const button=event.submitter;if(button)button.disabled=true;try{const token=localStorage.getItem(RFI_SESSION_KEY),tokenHash=await hashRfiToken(token);let mediaPath=null;if(file){const id=crypto.randomUUID(),safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100),path=tokenHash+'/'+id+'/'+safeName;const {error}=await authClient.storage.from('rfi-group-chat').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;mediaPath=path;}await rfiRpc('rfi_group_chat_send',{p_token_hash:tokenHash,p_message:message,p_media_path:mediaPath,p_media_name:file?.name||null,p_media_type:file?.type||null,p_media_size:file?.size||null});input.value='';$('groupChatFile').value='';groupChatAttachment=null;$('groupChatAttachmentName').hidden=true;await loadGroupChatMessages();}catch(e){toast(e.message||'Message could not be sent.');}finally{if(button)button.disabled=false;}}
+async function compressGroupChatImage(file){
+ if(!file||!file.type.startsWith('image/')||file.size<500*1024||!('createImageBitmap'in window))return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));
+  if(!blob||blob.size>=file.size)return file;
+  const base=file.name.replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,85)||'photo';
+  return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }catch(e){console.warn('Image compression skipped:',e);return file;}
+}
+async function sendGroupChatMessage(event){
+ event.preventDefault();const input=$('groupChatInput'),message=input.value.trim(),file=groupChatAttachment;if(!message&&!file)return;
+ const button=event.submitter;if(button)button.disabled=true;
+ try{
+  const token=localStorage.getItem(RFI_SESSION_KEY),tokenHash=await hashRfiToken(token);let mediaPath=null,uploadFile=file;
+  if(file){
+   uploadFile=await compressGroupChatImage(file);
+   const id=crypto.randomUUID(),safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100),path=tokenHash+'/'+id+'/'+safeName;
+   const {error}=await authClient.storage.from('rfi-group-chat').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type||'application/octet-stream',cacheControl:'3600'});
+   if(error)throw error;mediaPath=path;
+  }
+  await rfiRpc('rfi_group_chat_send',{p_token_hash:tokenHash,p_message:message,p_media_path:mediaPath,p_media_name:uploadFile?.name||null,p_media_type:uploadFile?.type||null,p_media_size:uploadFile?.size||null});
+  input.value='';$('groupChatFile').value='';groupChatAttachment=null;$('groupChatAttachmentName').hidden=true;
+  await loadGroupChatMessages();
+ }catch(e){toast(e.message||'Message could not be sent.');}
+ finally{if(button)button.disabled=false;}
+}
 async function adminSetGroupChatAccess(id,allowed){const u=adminUsersCache.find(x=>x.id===id);if(!u)return;try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_admin_access',{p_token_hash:await hashRfiToken(token),p_user_id:id,p_allowed:allowed});u.can_access_group_chat=allowed;toast(allowed?'Group Chat access granted.':'Group Chat access revoked.');openAdminUserDetail(id);}catch(e){toast(e.message||'Could not update Group Chat access.');openAdminUserDetail(id);}}
 setInterval(()=>{if(document.querySelector('#groupChat.active'))loadGroupChatMessages();},7000);
 function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('screen_view',{screen:name});if(name==='dpr'&&rfiAccount&&rfiAccount.can_view_dpr===false){toast('DPR access is disabled for your account.');return;}if(name==='admin'&&(!rfiAccount||!['admin','super_admin','limited_admin'].includes(rfiAccount.role))){toast('Administrator access required.');return;}if(name==='admin')loadAdminPanel();if(name==='dpr')loadUserDprRows();if(name==='contacts'||name==='about')loadPublicSiteContent();if(name==='profile'){openProfilePage('home');$('profileDisplayName').textContent=currentStaffName;renderProfileAvatar($('profileInitials'),rfiAccount?.avatar_data,currentStaffName);$('profileDesignation').textContent=rfiAccount?.designation||(rfiAccount?.role==='super_admin'?'Super Admin':rfiAccount?.role==='limited_admin'?'Limited Admin':'Site Engineer');$('profileRolePhone').textContent=rfiAccount?.phone||'';}if(name==='records')renderRecords();
