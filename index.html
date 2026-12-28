@@ -476,12 +476,10 @@ body.auth-check .app{visibility:hidden}
   scroll-snap-align:start;
 }
 
-/* Admin tabs: explicit scroll rail + drag/swipe support */
-#admin .admin-tabs-rail{display:flex;align-items:center;gap:6px;width:100%;min-width:0;margin:0 0 17px}
-#admin .admin-tabs-rail>.admin-tabs{flex:1 1 auto;width:0;min-width:0;margin:0!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;scroll-snap-type:x proximity!important;touch-action:pan-x!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-#admin .admin-tabs-rail>.admin-tabs::-webkit-scrollbar{display:none}
-#admin .admin-tabs-rail>.admin-tabs>button{flex:0 0 calc((100% - 21px)/4)!important;width:calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;max-width:calc((100% - 21px)/4)!important;margin:0!important;white-space:nowrap!important;scroll-snap-align:start}
-#admin .admin-tabs-arrow{flex:0 0 27px;width:27px;height:36px;border:1px solid #4a5056;border-radius:9px;background:#252a2e;color:#ffad68;font-size:23px;line-height:1;display:grid;place-items:center;padding:0}
+/* Admin tabs: smooth native horizontal swipe, matching DPR contractor count rail */
+#admin .admin-tabs{display:flex!important;flex-wrap:nowrap!important;gap:7px;width:100%;min-width:0;margin:0 0 17px;padding:5px 2px 9px;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-behavior:smooth;scroll-snap-type:x proximity;scrollbar-width:none}
+#admin .admin-tabs::-webkit-scrollbar{display:none}
+#admin .admin-tabs>button{display:block;flex:0 0 calc((100% - 21px)/4)!important;width:calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;max-width:calc((100% - 21px)/4)!important;margin:0!important;white-space:nowrap!important;scroll-snap-align:start}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -583,7 +581,7 @@ body.auth-check .app{visibility:hidden}
   <div class="admin-stat"><span class="admin-stat-icon offline">◌</span><strong id="adminOffline">—</strong><span>Offline users</span></div>
   <div class="admin-stat"><span class="admin-stat-icon docs">▤</span><strong id="adminDocs">—</strong><span>DPR / Drawings</span></div>
  </div>
- <div class="admin-tabs-rail"><button class="admin-tabs-arrow" type="button" aria-label="Previous admin tabs" onclick="adminTabsScroll(-1)">‹</button><div class="admin-tabs" id="adminTabs"><button class="active" onclick="adminTab('users',this)">Users</button><button onclick="adminTab('rfi',this)">RFI</button><button onclick="adminTab('files',this)">DPR</button><button onclick="adminTab('activity',this)">Activity</button><button onclick="adminTab('slider',this)">Slider</button><button onclick="adminTab('contact',this)">Contact</button><button onclick="adminTab('about',this)">About</button></div><button class="admin-tabs-arrow" type="button" aria-label="Next admin tabs" onclick="adminTabsScroll(1)">›</button></div>
+ <div class="admin-tabs" id="adminTabs"><button class="active" onclick="adminTab('users',this)">Users</button><button onclick="adminTab('rfi',this)">RFI</button><button onclick="adminTab('files',this)">DPR</button><button onclick="adminTab('activity',this)">Activity</button><button onclick="adminTab('slider',this)">Slider</button><button onclick="adminTab('contact',this)">Contact</button><button onclick="adminTab('about',this)">About</button></div>
  <div id="adminUsersPane" class="admin-pane">
   <div class="admin-section-heading"><div><h3>User management</h3><p>Create accounts and manage permissions.</p></div><span class="admin-count" class="admin-user-count">Accounts</span></div>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
@@ -689,33 +687,6 @@ const ADMIN_API=SUPABASE_URL+'/functions/v1/rfi-admin-files';
 let adminUsersCache=[];
 async function adminCall(name,args={}){const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Please login again.');return await rfiRpc(name,{p_token_hash:await hashRfiToken(token),...args});}
 let adminMyRole='user',adminMyPermissions={};
-
-function adminTabsScroll(direction){
- const rail=document.getElementById('adminTabs');
- if(!rail)return;
- const step=Math.max(rail.clientWidth*.72,120)*direction;
- rail.scrollBy({left:step,behavior:'smooth'});
-}
-(function enableAdminTabDragging(){
- const rail=document.getElementById('adminTabs');
- if(!rail)return;
- let down=false,start=0,origin=0,moved=false;
- rail.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  down=true;moved=false;start=e.clientX;origin=rail.scrollLeft;
-  rail.setPointerCapture?.(e.pointerId);
- });
- rail.addEventListener('pointermove',e=>{
-  if(!down)return;
-  const dx=e.clientX-start;
-  if(Math.abs(dx)>5)moved=true;
-  if(moved)rail.scrollLeft=origin-dx;
- });
- const stop=()=>{down=false;};
- rail.addEventListener('pointerup',stop);
- rail.addEventListener('pointercancel',stop);
- rail.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
-})();
 
 function adminTab(tab,btn){const siteTab=['about','contact','slider'].includes(tab);if(adminMyRole==='limited_admin'&&!(adminMyPermissions[tab]||siteTab&&adminMyPermissions.site)){toast('You do not have access to this section.');return;}$('admin').classList.remove('user-detail-mode');const title=document.querySelector('#admin .admin-topbar strong');if(title)title.textContent='Control panel';document.querySelectorAll('.admin-tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');btn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});$('adminUsersPane').hidden=tab!=='users';$('adminRfiPane').hidden=tab!=='rfi';$('adminFilesPane').hidden=tab!=='files';$('adminActivityPane').hidden=tab!=='activity';$('adminSitePane').hidden=!siteTab;if($('adminAboutSection'))$('adminAboutSection').hidden=tab!=='about';if($('adminContactSection'))$('adminContactSection').hidden=tab!=='contact';if($('adminSliderSection'))$('adminSliderSection').hidden=tab!=='slider';if($('adminUserDetailPane'))$('adminUserDetailPane').hidden=true;if($('adminUserActivityPane'))$('adminUserActivityPane').hidden=true;if(tab==='files'){loadAdminDocuments();loadAdminDprRows();}if(tab==='rfi')loadAdminRfis();if(tab==='activity')loadAdminActivity();if(siteTab)loadAdminSiteContent();}
 async function loadAdminPermissions(){const token=localStorage.getItem(RFI_SESSION_KEY);const p=await rfiRpc('rfi_admin_my_permissions',{p_token_hash:await hashRfiToken(token)});adminMyRole=p.role;adminMyPermissions=p.permissions||{};document.querySelectorAll('.admin-tabs button').forEach(b=>{const key=b.getAttribute('onclick')?.match(/adminTab\('([^']+)'/)?.[1];if(key){const perm=key==='files'?'dpr':['about','contact','slider'].includes(key)?'site':key;b.hidden=adminMyRole==='limited_admin'&&!adminMyPermissions[perm];}});const first=['users','rfi','files','activity','slider','contact','about'].find(k=>adminMyRole!=='limited_admin'||adminMyPermissions[k]||(['slider','contact','about'].includes(k)&&adminMyPermissions.site));if(first){const b=[...document.querySelectorAll('.admin-tabs button')].find(x=>x.getAttribute('onclick')?.includes("'"+first+"'"));if(b)adminTab(first,b);}}
