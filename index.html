@@ -443,6 +443,38 @@ body.auth-check .app{visibility:hidden}
 #pagePullIndicator{position:fixed;z-index:9998;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-160%);opacity:0;pointer-events:none;padding:9px 16px;border:1px solid #f28b32;border-radius:999px;background:#1b1f22;color:#fff;font-size:12px;font-weight:800;box-shadow:0 5px 22px #0006;transition:transform .2s ease,opacity .2s ease}#pagePullIndicator.visible{transform:translate(-50%,0);opacity:1}
 .admin-slider-images{display:flex;gap:10px;overflow-x:auto;padding:8px 0 12px}.admin-slider-thumb{position:relative;flex:0 0 150px;border:1px solid var(--line);border-radius:12px;padding:7px;background:var(--card)}.admin-slider-thumb img{width:100%;height:86px;object-fit:cover;border-radius:8px;display:block}.admin-slider-thumb span{display:block;font-size:11px;font-weight:750;margin:7px 2px}.admin-slider-thumb button{font-size:11px;padding:6px 9px;border:1px solid #d65b50;background:#fff;color:#b53d35;border-radius:7px}.project-slider[hidden]{display:none!important}
 .admin-tabs{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch!important;padding:2px 1px 9px!important}.admin-tabs::-webkit-scrollbar{display:none}.admin-tabs button{flex:0 0 calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;white-space:nowrap!important;margin:0!important;padding:11px 5px!important;scroll-snap-align:start;font-size:11px!important;font-weight:800!important}.admin-tabs button.active{background:#172536!important;color:#fff!important;border-color:#172536!important}.admin-site-editor[hidden],#adminAboutSection[hidden],#adminContactSection[hidden],#adminSliderSection[hidden]{display:none!important}
+
+/* FINAL FIX: admin tabs must be a horizontally scrollable flex strip.
+   A later dashboard rule was overriding the earlier flex rule with display:grid. */
+#admin .admin-tabs{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch;
+  gap:7px;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x;
+  scroll-behavior:smooth;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  padding:5px;
+}
+#admin .admin-tabs::-webkit-scrollbar{display:none}
+#admin .admin-tabs>button{
+  display:block;
+  flex:0 0 calc((100% - 21px)/4)!important;
+  width:calc((100% - 21px)/4)!important;
+  min-width:calc((100% - 21px)/4)!important;
+  max-width:calc((100% - 21px)/4)!important;
+  margin:0!important;
+  white-space:nowrap;
+  scroll-snap-align:start;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
