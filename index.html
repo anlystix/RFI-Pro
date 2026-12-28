@@ -481,18 +481,6 @@ body.auth-check .app{visibility:hidden}
 #admin .admin-tabs::-webkit-scrollbar{display:none}
 #admin .admin-tabs>button{display:block;flex:0 0 calc((100% - 21px)/4)!important;width:calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;max-width:calc((100% - 21px)/4)!important;margin:0!important;white-space:nowrap!important;scroll-snap-align:start}
 
-/* Simple manual right-to-left project image slider */
-.project-slider{touch-action:pan-y;cursor:grab}
-.project-slider:active{cursor:grabbing}
-.project-slider .slide{opacity:1!important;transform:translateX(100%);transition:transform .42s ease!important;will-change:transform}
-.project-slider .slide:first-child{transform:translateX(0)}
-.project-slider:after,.slider-caption,.slider-dots,.slider-arrow{display:none!important}
-
-
-/* Manual right-to-left swipe only */
-.project-slider{touch-action:pan-y;cursor:grab}
-.project-slider .slide{opacity:1!important;transform:translateX(100%);transition:transform .42s ease!important;will-change:transform}
-.project-slider:after,.slider-caption,.slider-dots,.slider-arrow{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -735,7 +723,7 @@ function renderProjectSlider(images){
  const track=document.createElement('div');
  track.className='project-slider-track';
  Object.assign(track.style,{
-  display:'flex',flexFlow:'row nowrap',width:'100%',height:'100%',
+  display:'flex',position:'relative',zIndex:'1',flexFlow:'row nowrap',width:'100%',height:'100%',
   overflowX:'auto',overflowY:'hidden',scrollSnapType:'x mandatory',
   scrollBehavior:'smooth',scrollbarWidth:'none',overscrollBehaviorX:'contain',
   touchAction:'pan-y',WebkitOverflowScrolling:'touch'
