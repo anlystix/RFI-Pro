@@ -488,6 +488,11 @@ body.auth-check .app{visibility:hidden}
 .project-slider .slide:first-child{transform:translateX(0)}
 .project-slider:after,.slider-caption,.slider-dots,.slider-arrow{display:none!important}
 
+
+/* Manual right-to-left swipe only */
+.project-slider{touch-action:pan-y;cursor:grab}
+.project-slider .slide{opacity:1!important;transform:translateX(100%);transition:transform .42s ease!important;will-change:transform}
+.project-slider:after,.slider-caption,.slider-dots,.slider-arrow{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -1021,3 +1026,6 @@ let slideIndex=0,sliderTimer=null,sliderPointerStart=null;
 function goToProjectSlide(next){const box=$('projectSlider');if(!box)return;const slides=[...box.querySelectorAll('.slide')],dots=[...box.querySelectorAll('.slider-dots button')];if(!slides.length)return;slideIndex=((next%slides.length)+slides.length)%slides.length;slides.forEach((el,i)=>{el.classList.toggle('active',i===slideIndex);el.setAttribute('aria-hidden',i===slideIndex?'false':'true');});dots.forEach((el,i)=>{el.classList.toggle('on',i===slideIndex);el.setAttribute('aria-current',i===slideIndex?'true':'false')let slideIndex=0,sliderPointerStart=null;
 function goToProjectSlide(next){const box=$('projectSlider');if(!box)return;const slides=[...box.querySelectorAll('.slide')];if(!slides.length)return;slideIndex=((next%slides.length)+slides.length)%slides.length;slides.forEach((el,i)=>{el.style.transform=i===slideIndex?'translateX(0)':'translateX('+(i<slideIndex?'-100%':'100%')+')';el.setAttribute('aria-hidden',i===slideIndex?'false':'true');});}
 function installProjectSliderControls(){const box=$('projectSlider');if(!box||box.dataset.controlsReady)return;box.dataset.controlsReady='1';box.style.touchAction='pan-y';box.addEventListener('pointerdown',e=>{sliderPointerStart={x:e.clientX,y:e.clientY};});box.addEventListener('pointerup',e=>{if(!sliderPointerStart)return;const dx=e.clientX-sliderPointerStart.x,dy=e.clientY-sliderPointerStart.y;sliderPointerStart=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))goToProjectSlide(slideIndex+(dx<0?1:-1));});box.addEventListener('pointercancel',()=>{sliderPointerStart=null;});}
+installProjectSliderControls();
+</script>
+</body></html>
