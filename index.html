@@ -719,9 +719,15 @@ function renderProjectSlider(images){
  if(!box)return;
  const list=Array.isArray(images)?images.filter(x=>typeof x==='string'&&x.trim()):[];
  clearProjectSliderAutoplay();
- if(!list.length){box.hidden=true;box.innerHTML='';slideIndex=0;return;}
+ if(!list.length){box.hidden=true;box.innerHTML='';box.dataset.imageCount='0';slideIndex=0;return;}
  box.hidden=false;
- box.innerHTML=list.map((src,i)=>'<img class="slide" src="'+escAdmin(src)+'" alt="Project image '+(i+1)+'" loading="'+(i===0?'eager':'lazy')+'">').join('');
+ box.dataset.imageCount=String(list.length);
+ box.innerHTML='<div class="project-slider-track">'+list.map((src,i)=>'<img class="slide" src="'+escAdmin(src)+'" alt="Project image '+(i+1)+'" loading="eager" draggable="false">').join('')+'</div>';
+ const track=box.querySelector('.project-slider-track');
+ if(track){
+  Object.assign(track.style,{display:'flex',width:'100%',height:'100%',transition:'transform .45s ease',willChange:'transform',transform:'translate3d(0,0,0)'});
+  track.querySelectorAll('.slide').forEach(img=>Object.assign(img.style,{display:'block',position:'relative',inset:'auto',flex:'0 0 100%',width:'100%',minWidth:'100%',height:'100%',objectFit:'cover',opacity:'1',visibility:'visible',transform:'none'}));
+ }
  slideIndex=0;
  installProjectSliderControls();
  goToProjectSlide(0);
@@ -1035,68 +1041,37 @@ async function refreshCurrentScreen(){
  document.addEventListener('touchcancel',()=>{pagePullStart=null;pagePullArmed=false;},{passive:true});
 })();
 let slideIndex=0,sliderPointerStart=null,sliderAutoTimer=null;
-function clearProjectSliderAutoplay(){
- if(sliderAutoTimer){clearInterval(sliderAutoTimer);sliderAutoTimer=null;}
-}
+function clearProjectSliderAutoplay(){if(sliderAutoTimer){clearInterval(sliderAutoTimer);sliderAutoTimer=null;}}
 function goToProjectSlide(next){
- const box=$('projectSlider');
- if(!box)return;
- const slides=[...box.querySelectorAll('.slide')];
- if(!slides.length)return;
+ const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');
+ const slides=track?[...track.querySelectorAll('.slide')]:[];
+ if(!track||!slides.length)return;
  slideIndex=((next%slides.length)+slides.length)%slides.length;
- slides.forEach((el,i)=>{
-  el.style.opacity='1';
-  el.style.visibility='visible';
-  el.style.position='absolute';
-  el.style.inset='0';
-  el.style.width='100%';
-  el.style.height='100%';
-  el.style.objectFit='cover';
-  el.style.transition='transform .45s ease';
-  el.style.transform=i===slideIndex?'translateX(0)':(i<slideIndex?'translateX(-100%)':'translateX(100%)');
-  el.setAttribute('aria-hidden',i===slideIndex?'false':'true');
- });
+ track.style.transform='translate3d('+(-slideIndex*100)+'%,0,0)';
+ slides.forEach((img,i)=>img.setAttribute('aria-hidden',i===slideIndex?'false':'true'));
 }
 function startProjectSliderAutoplay(){
  clearProjectSliderAutoplay();
- const box=$('projectSlider');
- if(!box||box.hidden||box.querySelectorAll('.slide').length<2)return;
- sliderAutoTimer=setInterval(()=>{
-  if(!document.hidden&&!box.hidden)goToProjectSlide(slideIndex+1);
- },4500);
+ const box=$('projectSlider'),count=box?box.querySelectorAll('.project-slider-track .slide').length:0;
+ if(!box||box.hidden||count<2)return;
+ sliderAutoTimer=setInterval(()=>{if(!document.hidden&&!box.hidden)goToProjectSlide(slideIndex+1);},4500);
 }
 function installProjectSliderControls(){
  const box=$('projectSlider');
- if(!box)return;
- box.style.position='relative';
- box.style.overflow='hidden';
- box.style.touchAction='pan-y';
- if(box.dataset.controlsReady==='1')return;
+ if(!box||box.dataset.controlsReady==='1')return;
  box.dataset.controlsReady='1';
- box.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  sliderPointerStart={x:e.clientX,y:e.clientY};
-  clearProjectSliderAutoplay();
- });
+ box.style.position='relative';box.style.overflow='hidden';box.style.touchAction='pan-y';
+ box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;sliderPointerStart={x:e.clientX,y:e.clientY};clearProjectSliderAutoplay();});
  box.addEventListener('pointerup',e=>{
   if(!sliderPointerStart)return;
-  const dx=e.clientX-sliderPointerStart.x,dy=e.clientY-sliderPointerStart.y;
-  sliderPointerStart=null;
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15){
-   goToProjectSlide(slideIndex+(dx<0?1:-1));
-  }
+  const dx=e.clientX-sliderPointerStart.x,dy=e.clientY-sliderPointerStart.y;sliderPointerStart=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15)goToProjectSlide(slideIndex+(dx<0?1:-1));
   startProjectSliderAutoplay();
  });
- box.addEventListener('pointercancel',()=>{
-  sliderPointerStart=null;
-  startProjectSliderAutoplay();
- });
- box.addEventListener('pointerleave',()=>{
-  if(sliderPointerStart){sliderPointerStart=null;startProjectSliderAutoplay();}
- });
+ box.addEventListener('pointercancel',()=>{sliderPointerStart=null;startProjectSliderAutoplay();});
+ box.addEventListener('pointerleave',()=>{if(sliderPointerStart){sliderPointerStart=null;startProjectSliderAutoplay();}});
  box.addEventListener('mouseenter',clearProjectSliderAutoplay);
  box.addEventListener('mouseleave',startProjectSliderAutoplay);
 }
-installProjectSliderControls();
 </script>
 </body></html>
