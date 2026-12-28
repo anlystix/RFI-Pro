@@ -881,7 +881,14 @@ async function loadGroupChatMessages(){
 }
 async function toggleGroupChatPin(id,pinned){try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_pin',{p_token_hash:await hashRfiToken(token),p_message_id:id,p_pinned:pinned});await loadGroupChatMessages();}catch(e){toast(e.message||'Could not update pin.');}}
 let groupChatAttachment=null;
-function setGroupChatAttachment(input){groupChatAttachment=input.files&&input.files[0]||null;const label=$('groupChatAttachmentName');label.hidden=!groupChatAttachment;label.textContent=groupChatAttachment?groupChatAttachment.name+' · '+(groupChatAttachment.size/1024/1024).toFixed(1)+' MB':'';if(groupChatAttachment&&groupChatAttachment.size>20*1024*1024){toast('Maximum attachment size is 20 MB.');input.value='';groupChatAttachment=null;label.hidden=true;}}
+function setGroupChatAttachment(input){
+ const file=input&&input.files&&input.files.length?input.files[0]:null;
+ groupChatAttachment=file;
+ const label=$('groupChatAttachmentName');
+ if(file&&file.size>20*1024*1024){toast('Maximum attachment size is 20 MB.');input.value='';groupChatAttachment=null;label.hidden=false;label.textContent='File is larger than 20 MB. Choose a smaller file.';return;}
+ label.hidden=!file;
+ label.textContent=file?'Selected: '+file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Ready to send':'';
+}
 async function compressGroupChatImage(file){
  if(!file||!file.type.startsWith('image/')||file.size<500*1024||!('createImageBitmap'in window))return file;
  try{
@@ -897,23 +904,29 @@ async function compressGroupChatImage(file){
  }catch(e){console.warn('Image compression skipped:',e);return file;}
 }
 async function sendGroupChatMessage(event){
- event.preventDefault();const input=$('groupChatInput'),message=input.value.trim(),file=groupChatAttachment;if(!message&&!file)return;
- const button=event.submitter;if(button)button.disabled=true;
- let stage=file?'Preparing photo':'Sending message';
+ if(event)event.preventDefault();
+ const input=$('groupChatInput'),fileInput=$('groupChatFile');
+ const message=input.value.trim(),file=(fileInput&&fileInput.files&&fileInput.files[0])||groupChatAttachment;
+ const label=$('groupChatAttachmentName');
+ if(!message&&!file){label.hidden=false;label.textContent='No attachment selected. Tap ＋ and choose a photo or PDF.';toast('Select a photo or PDF before sending.');return;}
+ const button=(event&&event.submitter)||document.querySelector('.group-chat-compose button[type="submit"]');
+ if(button)button.disabled=true;
+ label.hidden=false;label.textContent=file?'Sending attachment: '+file.name+'…':'Sending message…';
+ let stage=file?'Preparing attachment':'Sending message';
  try{
   const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Your session has expired. Please sign in again.');
   const tokenHash=await hashRfiToken(token);let mediaPath=null,uploadFile=file;
   if(file){
-   stage='Compressing photo';uploadFile=await compressGroupChatImage(file);
+   stage='Preparing attachment';uploadFile=file.type&&file.type.startsWith('image/')?await compressGroupChatImage(file):file;
    stage='Uploading photo ('+(uploadFile.size/1024/1024).toFixed(2)+' MB)';
    const id=crypto.randomUUID(),safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100),path=tokenHash+'/'+id+'/'+safeName;
    const {error}=await authClient.storage.from('rfi-group-chat').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type||'application/octet-stream',cacheControl:'3600'});
    if(error)throw new Error(error.message||String(error));mediaPath=path;
   }
   stage='Saving message';await rfiRpc('rfi_group_chat_send',{p_token_hash:tokenHash,p_message:message,p_media_path:mediaPath,p_media_name:uploadFile?.name||null,p_media_type:uploadFile?.type||null,p_media_size:uploadFile?.size||null});
-  input.value='';$('groupChatFile').value='';groupChatAttachment=null;$('groupChatAttachmentName').hidden=true;
+  input.value='';$('groupChatFile').value='';groupChatAttachment=null;$('groupChatAttachmentName').hidden=true;$('groupChatAttachmentName').textContent='';
   stage='Refreshing chat';await loadGroupChatMessages();
- }catch(e){console.error('Group Chat send failed at '+stage,e);toast(stage+' failed: '+(e.message||'Please try again.'));}
+ }catch(e){console.error('Group Chat send failed at '+stage,e);$('groupChatAttachmentName').hidden=false;$('groupChatAttachmentName').textContent=stage+' failed: '+(e.message||'Please try again.');toast(stage+' failed: '+(e.message||'Please try again.'));}
  finally{if(button)button.disabled=false;}
 }
 async function adminSetGroupChatAccess(id,allowed){const u=adminUsersCache.find(x=>x.id===id);if(!u)return;try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_admin_access',{p_token_hash:await hashRfiToken(token),p_user_id:id,p_allowed:allowed});u.can_access_group_chat=allowed;toast(allowed?'Group Chat access granted.':'Group Chat access revoked.');openAdminUserDetail(id);}catch(e){toast(e.message||'Could not update Group Chat access.');openAdminUserDetail(id);}}
