@@ -556,7 +556,7 @@ body.auth-check .app{visibility:hidden}
 <section class="screen" id="groupChat">
  <div class="group-chat-head"><button type="button" onclick="showScreen('home')" aria-label="Back">←</button><strong class="group-chat-heading">Chat</strong></div>
  <div id="groupChatLocked" class="group-chat-locked" hidden><div class="group-lock-icon">🔒</div><h2>Chat Access Locked</h2><p>Admin permission is required to join this project group.</p><small>Contact your project Admin to request access.</small></div>
- <div id="groupChatBody" class="group-chat-body" hidden><div id="groupChatMessages" class="group-chat-messages"><div class="group-chat-loading">Loading messages…</div></div><form class="group-chat-compose" onsubmit="sendGroupChatMessage(event)"><label class="chat-attach-btn" for="groupChatFile" aria-label="Attach file or image">＋</label><input id="groupChatFile" type="file" accept="image/*,video/mp4,video/webm,.pdf,.txt,.doc,.docx,.xls,.xlsx" hidden onchange="setGroupChatAttachment(this)"><textarea id="groupChatInput" rows="1" maxlength="4000" placeholder="Message the project group…"></textarea><button type="submit" aria-label="Send message">➤</button></form><div id="groupChatAttachmentName" class="group-chat-attachment-name" hidden></div></div>
+ <div id="groupChatBody" class="group-chat-body" hidden><div id="groupChatMessages" class="group-chat-messages"><div class="group-chat-loading">Loading messages…</div></div><form class="group-chat-compose" onsubmit="sendGroupChatMessage(event)"><label class="chat-attach-btn" id="groupChatAttachControl" for="groupChatFile" aria-label="Admin: attach file or image" hidden>＋</label><input id="groupChatFile" type="file" accept="image/*,video/mp4,video/webm,.pdf,.txt,.doc,.docx,.xls,.xlsx" hidden onchange="setGroupChatAttachment(this)"><textarea id="groupChatInput" rows="1" maxlength="4000" placeholder="Message the project group…"></textarea><button type="submit" aria-label="Send message">➤</button></form><div id="groupChatAttachmentName" class="group-chat-attachment-name" hidden></div></div>
 </section>
 <section class="screen" id="create">
  <div class="rfi-form-header"><button type="button" onclick="showScreen('home')">← Back</button><strong>Generate RFI</strong><span></span></div>
@@ -845,9 +845,11 @@ setInterval(async()=>{const t=localStorage.getItem(RFI_SESSION_KEY);if(t&&rfiAcc
 
 async function openGroupChat(){showScreen('groupChat');await refreshGroupChatAccess();}
 let groupChatIsAdmin=false;
-async function refreshGroupChatAccess(){const body=$('groupChatBody'),locked=$('groupChatLocked');if(!rfiAccount){body.hidden=true;locked.hidden=false;return;}try{const token=localStorage.getItem(RFI_SESSION_KEY);const access=await rfiRpc('rfi_group_chat_access',{p_token_hash:await hashRfiToken(token)});groupChatIsAdmin=!!access.is_admin;body.hidden=!access.allowed;locked.hidden=!!access.allowed;if(access.allowed)await loadGroupChatMessages();}catch(e){body.hidden=true;locked.hidden=false;}}
+async function refreshGroupChatAccess(){const body=$('groupChatBody'),locked=$('groupChatLocked');if(!rfiAccount){body.hidden=true;locked.hidden=false;return;}try{const token=localStorage.getItem(RFI_SESSION_KEY);const access=await rfiRpc('rfi_group_chat_access',{p_token_hash:await hashRfiToken(token)});groupChatIsAdmin=!!access.is_admin;body.hidden=!access.allowed;locked.hidden=!!access.allowed;const attach=$('groupChatAttachControl'),file=$('groupChatFile');if(attach)attach.hidden=!groupChatIsAdmin;if(file)file.disabled=!groupChatIsAdmin;if(!groupChatIsAdmin){groupChatAttachment=null;if(file)file.value='';$('groupChatAttachmentName').hidden=true;}if(access.allowed)await loadGroupChatMessages();}catch(e){body.hidden=true;locked.hidden=false;}}
 function showGroupChatSkeleton(){const box=$('groupChatMessages');box.innerHTML='<div class="group-chat-skeleton-wrap" aria-label="Loading messages"><div class="group-chat-skeleton"></div><div class="group-chat-skeleton right"></div><div class="group-chat-skeleton"></div><div class="group-chat-skeleton right"></div><div class="group-chat-skeleton"></div></div>';box.dataset.loaded='false';}
 let groupChatLoadInFlight=false;
+const groupChatMediaUrlCache=new Map();
+let groupChatLastRowsSignature='';
 async function loadGroupChatMessages(){
  if(!$('groupChatBody')||$('groupChatBody').hidden||groupChatLoadInFlight)return;
  groupChatLoadInFlight=true;
@@ -860,19 +862,26 @@ async function loadGroupChatMessages(){
   const tokenHash=await hashRfiToken(token);
   const rows=await rfiRpc('rfi_group_chat_list',{p_token_hash:tokenHash});
   if(!Array.isArray(rows))throw new Error('Unexpected message response from server.');
+  const signature=JSON.stringify(rows.map(m=>[m.id,m.message,m.media_path,m.media_type,m.media_name,m.is_pinned,m.created_at]));
+  if(hadMessages&&signature===groupChatLastRowsSignature)return;
+  const previousTop=box.scrollTop,wasNearBottom=box.scrollHeight-box.clientHeight-previousTop<90;
   box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';
   box.querySelectorAll('[data-pin-id]').forEach(btn=>btn.addEventListener('click',()=>toggleGroupChatPin(btn.dataset.pinId,btn.dataset.pinValue==='true')));
   const mediaEls=[...box.querySelectorAll('.chat-media')];
   await Promise.all(mediaEls.map(async el=>{
-   const {data,error}=await authClient.storage.from('rfi-group-chat').createSignedUrl(el.dataset.path,3600);
-   if(error){el.textContent='Attachment unavailable';return;}
-   const url=data.signedUrl;
+   const path=el.dataset.path,cache=groupChatMediaUrlCache.get(path);
+   let url=cache&&cache.expires>Date.now()?cache.url:null;
+   if(!url){
+    const {data,error}=await authClient.storage.from('rfi-group-chat').createSignedUrl(path,3600);
+    if(error){el.textContent='Attachment unavailable';return;}
+    url=data.signedUrl;groupChatMediaUrlCache.set(path,{url,expires:Date.now()+55*60*1000});
+   }
    if((el.dataset.type||'').startsWith('image/'))el.innerHTML='<img class="media-preview" loading="lazy" decoding="async" src="'+url+'" alt="'+escAdmin(el.dataset.name)+'">';
    else if((el.dataset.type||'').startsWith('video/'))el.innerHTML='<video controls preload="metadata" src="'+url+'"></video>';
    else el.innerHTML='<a class="media-link" href="'+url+'" target="_blank" rel="noopener">📎 '+escAdmin(el.dataset.name)+'</a>';
   }));
-  box.dataset.loaded='true';
-  box.scrollTop=box.scrollHeight;
+  groupChatLastRowsSignature=signature;box.dataset.loaded='true';
+  if(!hadMessages||wasNearBottom)box.scrollTop=box.scrollHeight;else box.scrollTop=previousTop;
  }catch(e){
   console.error('Group Chat load failed:',e);
   if(!hadMessages)box.innerHTML='<div class="group-chat-empty">Could not load messages. Tap refresh to try again.</div>';
@@ -908,7 +917,7 @@ async function sendGroupChatMessage(event){
  const input=$('groupChatInput'),fileInput=$('groupChatFile');
  const message=input.value.trim(),file=(fileInput&&fileInput.files&&fileInput.files[0])||groupChatAttachment;
  const label=$('groupChatAttachmentName');
- if(!message&&!file){label.hidden=false;label.textContent='No attachment selected. Tap ＋ and choose a photo or PDF.';toast('Select a photo or PDF before sending.');return;}
+ if(file&&!groupChatIsAdmin){toast('Only Admin can send photos or files.');return;}if(!message&&!file){label.hidden=false;label.textContent='Enter a message to send.';toast('Type a message before sending.');return;}
  const button=(event&&event.submitter)||document.querySelector('.group-chat-compose button[type="submit"]');
  if(button)button.disabled=true;
  label.hidden=false;label.textContent=file?'Sending attachment: '+file.name+'…':'Sending message…';
@@ -939,8 +948,8 @@ async function sendGroupChatMessage(event){
  finally{if(button)button.disabled=false;}
 }
 async function adminSetGroupChatAccess(id,allowed){const u=adminUsersCache.find(x=>x.id===id);if(!u)return;try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_admin_access',{p_token_hash:await hashRfiToken(token),p_user_id:id,p_allowed:allowed});u.can_access_group_chat=allowed;toast(allowed?'Group Chat access granted.':'Group Chat access revoked.');openAdminUserDetail(id);}catch(e){toast(e.message||'Could not update Group Chat access.');openAdminUserDetail(id);}}
-setInterval(()=>{if(document.querySelector('#groupChat.active'))loadGroupChatMessages();},7000);
-function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('screen_view',{screen:name});if(name==='dpr'&&rfiAccount&&rfiAccount.can_view_dpr===false){toast('DPR access is disabled for your account.');return;}if(name==='admin'&&(!rfiAccount||!['admin','super_admin','limited_admin'].includes(rfiAccount.role))){toast('Administrator access required.');return;}if(name==='admin')loadAdminPanel();if(name==='dpr')loadUserDprRows();if(name==='contacts'||name==='about')loadPublicSiteContent();if(name==='profile'){openProfilePage('home');$('profileDisplayName').textContent=currentStaffName;renderProfileAvatar($('profileInitials'),rfiAccount?.avatar_data,currentStaffName);$('profileDesignation').textContent=rfiAccount?.designation||(rfiAccount?.role==='super_admin'?'Super Admin':rfiAccount?.role==='limited_admin'?'Limited Admin':'Site Engineer');$('profileRolePhone').textContent=rfiAccount?.phone||'';}if(name==='records')renderRecords();
+setInterval(()=>{if(document.querySelector('#groupChat.active'))loadGroupChatMessages();},15000);
+function showScreen(name,fromPopState=false){if(!fromPopState){const current=history.state&&history.state.rfiScreen;if(current!==name)history.pushState({rfiScreen:name},'',location.href);}if(name!=='admin'&&name!=='home')logRfiActivity('screen_view',{screen:name});if(name==='dpr'&&rfiAccount&&rfiAccount.can_view_dpr===false){toast('DPR access is disabled for your account.');return;}if(name==='admin'&&(!rfiAccount||!['admin','super_admin','limited_admin'].includes(rfiAccount.role))){toast('Administrator access required.');return;}if(name==='admin')loadAdminPanel();if(name==='dpr')loadUserDprRows();if(name==='contacts'||name==='about')loadPublicSiteContent();if(name==='profile'){openProfilePage('home');$('profileDisplayName').textContent=currentStaffName;renderProfileAvatar($('profileInitials'),rfiAccount?.avatar_data,currentStaffName);$('profileDesignation').textContent=rfiAccount?.designation||(rfiAccount?.role==='super_admin'?'Super Admin':rfiAccount?.role==='limited_admin'?'Limited Admin':'Site Engineer');$('profileRolePhone').textContent=rfiAccount?.phone||'';}if(name==='records')renderRecords();
  document.querySelectorAll('.screen').forEach(screen=>{
   const active=screen.id===name;
   screen.classList.toggle('active',active);
@@ -964,6 +973,7 @@ function showScreen(name){if(name!=='admin'&&name!=='home')logRfiActivity('scree
  if(name==='records')renderRecords();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+if(!history.state||!history.state.rfiScreen)history.replaceState({rfiScreen:'home'},'',location.href);window.addEventListener('popstate',event=>{const target=event.state&&event.state.rfiScreen;if(target){showScreen(target,true);}else{history.pushState({rfiScreen:document.querySelector('.screen.active')?.id||'home'},'',location.href);showScreen('home',true);}});
 function openRfiArea(){if(rfiAccount&&rfiAccount.can_use_rfi===false){toast('RFI access is disabled for your account.');return;}const pin=prompt('Enter your 4-digit RFI PIN');if(pin===null)return;if(!/^\d{4}$/.test(pin)){toast('Please enter a valid 4-digit PIN.');return;}showScreen('create');}
 function dateString(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function nextId(){return 'RFI-'+new Date().getFullYear()+'-'+String(seq).padStart(4,'0')}
