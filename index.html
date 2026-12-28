@@ -481,6 +481,12 @@ body.auth-check .app{visibility:hidden}
 #admin .admin-tabs::-webkit-scrollbar{display:none}
 #admin .admin-tabs>button{display:block;flex:0 0 calc((100% - 21px)/4)!important;width:calc((100% - 21px)/4)!important;min-width:calc((100% - 21px)/4)!important;max-width:calc((100% - 21px)/4)!important;margin:0!important;white-space:nowrap!important;scroll-snap-align:start}
 
+/* Slider visibility override: legacy .slide rule hid every image unless active. */
+#projectSlider{display:block!important;visibility:visible!important;height:176px!important;min-height:176px!important;position:relative!important;overflow:hidden!important}
+@media(min-width:650px){#projectSlider{height:230px!important;min-height:230px!important}}
+#projectSlider .project-slider-track{display:flex!important;position:relative!important;width:100%!important;height:100%!important;z-index:2!important}
+#projectSlider .slide{display:block!important;position:relative!important;flex:0 0 100%!important;width:100%!important;height:100%!important;min-width:100%!important;opacity:1!important;visibility:visible!important;object-fit:cover!important;transform:none!important}
+#projectSlider .slider-dots,#projectSlider .slider-arrow{z-index:5!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -732,7 +738,7 @@ function renderProjectSlider(images){
 
  list.forEach((src,i)=>{
   const img=document.createElement('img');
-  img.className='slide';
+  img.className='slide'+(i===0?' active':'');
   img.alt='Project image '+(i+1);
   img.draggable=false;
   img.loading='eager';
@@ -1141,6 +1147,7 @@ function goToProjectSlide(next){
  if(!count)return;
  slideIndex=((Number(next)||0)%count+count)%count;
  const target=slideIndex*Math.max(1,track.clientWidth);
+ track.querySelectorAll('.slide').forEach((img,i)=>img.classList.toggle('active',i===slideIndex));
  track.scrollTo({left:target,behavior:'smooth'});
  const dots=box.querySelectorAll('.slider-dots button');
  dots.forEach((dot,i)=>dot.classList.toggle('on',i===slideIndex));
