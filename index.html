@@ -899,18 +899,21 @@ async function compressGroupChatImage(file){
 async function sendGroupChatMessage(event){
  event.preventDefault();const input=$('groupChatInput'),message=input.value.trim(),file=groupChatAttachment;if(!message&&!file)return;
  const button=event.submitter;if(button)button.disabled=true;
+ let stage=file?'Preparing photo':'Sending message';
  try{
-  const token=localStorage.getItem(RFI_SESSION_KEY),tokenHash=await hashRfiToken(token);let mediaPath=null,uploadFile=file;
+  const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Your session has expired. Please sign in again.');
+  const tokenHash=await hashRfiToken(token);let mediaPath=null,uploadFile=file;
   if(file){
-   uploadFile=await compressGroupChatImage(file);
+   stage='Compressing photo';uploadFile=await compressGroupChatImage(file);
+   stage='Uploading photo ('+(uploadFile.size/1024/1024).toFixed(2)+' MB)';
    const id=crypto.randomUUID(),safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100),path=tokenHash+'/'+id+'/'+safeName;
    const {error}=await authClient.storage.from('rfi-group-chat').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type||'application/octet-stream',cacheControl:'3600'});
-   if(error)throw error;mediaPath=path;
+   if(error)throw new Error(error.message||String(error));mediaPath=path;
   }
-  await rfiRpc('rfi_group_chat_send',{p_token_hash:tokenHash,p_message:message,p_media_path:mediaPath,p_media_name:uploadFile?.name||null,p_media_type:uploadFile?.type||null,p_media_size:uploadFile?.size||null});
+  stage='Saving message';await rfiRpc('rfi_group_chat_send',{p_token_hash:tokenHash,p_message:message,p_media_path:mediaPath,p_media_name:uploadFile?.name||null,p_media_type:uploadFile?.type||null,p_media_size:uploadFile?.size||null});
   input.value='';$('groupChatFile').value='';groupChatAttachment=null;$('groupChatAttachmentName').hidden=true;
-  await loadGroupChatMessages();
- }catch(e){toast(e.message||'Message could not be sent.');}
+  stage='Refreshing chat';await loadGroupChatMessages();
+ }catch(e){console.error('Group Chat send failed at '+stage,e);toast(stage+' failed: '+(e.message||'Please try again.'));}
  finally{if(button)button.disabled=false;}
 }
 async function adminSetGroupChatAccess(id,allowed){const u=adminUsersCache.find(x=>x.id===id);if(!u)return;try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_admin_access',{p_token_hash:await hashRfiToken(token),p_user_id:id,p_allowed:allowed});u.can_access_group_chat=allowed;toast(allowed?'Group Chat access granted.':'Group Chat access revoked.');openAdminUserDetail(id);}catch(e){toast(e.message||'Could not update Group Chat access.');openAdminUserDetail(id);}}
