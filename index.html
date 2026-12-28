@@ -727,9 +727,17 @@ function startProjectSliderAutoplay(){
 }
 function goToProjectSlide(next){
  const box=$('projectSlider'),track=box&&box.querySelector('.project-slider-track');if(!track)return;
- const count=track.querySelectorAll('.slide').length;if(!count)return;
- slideIndex=((Number(next)||0)%count+count)%count;
- track.scrollTo({left:slideIndex*track.clientWidth,behavior:'smooth'});updateProjectSliderDots();
+ const count=Number(box.dataset.realSlideCount||0);if(!count)return;
+ let target=Number(next)||0;
+ if(target<0)target=count-1;
+ if(target>=count){
+  slideIndex=0;updateProjectSliderDots();
+  track.scrollTo({left:count*track.clientWidth,behavior:'smooth'});
+  setTimeout(()=>{if(box.isConnected&&track.isConnected){track.scrollTo({left:0,behavior:'instant'});}},480);
+  return;
+ }
+ slideIndex=target;updateProjectSliderDots();
+ track.scrollTo({left:target*track.clientWidth,behavior:'smooth'});
 }
 function updateProjectSliderDots(){
  const box=$('projectSlider');if(box)box.querySelectorAll('.slider-dots button').forEach((b,i)=>b.classList.toggle('on',i===slideIndex));
@@ -737,22 +745,20 @@ function updateProjectSliderDots(){
 function renderProjectSlider(images){
  const box=$('projectSlider');if(!box)return;stopProjectSliderAutoplay();box.replaceChildren();slideIndex=0;
  const list=Array.isArray(images)?images.filter(x=>typeof x==='string'&&x.trim()):[];
- if(!list.length){box.hidden=true;return;}box.hidden=false;
+ if(!list.length){box.hidden=true;return;}box.hidden=false;box.dataset.realSlideCount=String(list.length);
  const track=document.createElement('div');track.className='project-slider-track';
- list.forEach((src,i)=>{const img=document.createElement('img');img.className='slide'+(i===0?' active':'');img.alt='Project image '+(i+1);img.draggable=false;img.decoding='async';img.loading=i===0?'eager':'lazy';img.src=src;track.appendChild(img);});
+ const addSlide=(src,i,clone=false)=>{const img=document.createElement('img');img.className='slide';img.alt=clone?'Project image loop':'Project image '+(i+1);img.draggable=false;img.decoding='async';img.loading=i===0?'eager':'lazy';img.src=src;track.appendChild(img);};
+ list.forEach((src,i)=>addSlide(src,i));
+ if(list.length>1)addSlide(list[0],0,true);
  const dots=document.createElement('div');dots.className='slider-dots';dots.setAttribute('aria-label','Choose project image');
  list.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className=i===0?'on':'';b.setAttribute('aria-label','Show image '+(i+1));b.addEventListener('click',()=>{goToProjectSlide(i);startProjectSliderAutoplay();});dots.appendChild(b);});
- const prev=document.createElement('button');prev.type='button';prev.className='slider-arrow slider-prev';prev.setAttribute('aria-label','Previous image');prev.textContent='‹';
- const next=document.createElement('button');next.type='button';next.className='slider-arrow slider-next';next.setAttribute('aria-label','Next image');next.textContent='›';
- prev.addEventListener('click',()=>{goToProjectSlide(slideIndex-1);startProjectSliderAutoplay();});
- next.addEventListener('click',()=>{goToProjectSlide(slideIndex+1);startProjectSliderAutoplay();});
  let drag=null;
  track.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={x:e.clientX,left:track.scrollLeft};stopProjectSliderAutoplay();try{track.setPointerCapture(e.pointerId);}catch(_){}});
  track.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>5)track.scrollLeft=drag.left-dx;}});
- const finish=()=>{if(!drag)return;drag=null;goToProjectSlide(Math.round(track.scrollLeft/Math.max(1,track.clientWidth)));startProjectSliderAutoplay();};
+ const finish=e=>{if(!drag)return;const dx=e.clientX-drag.x;drag=null;if(Math.abs(dx)>25){goToProjectSlide(slideIndex+(dx<0?1:-1));}else{track.scrollTo({left:slideIndex*track.clientWidth,behavior:'smooth'});}startProjectSliderAutoplay();};
  track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);
- track.addEventListener('scroll',()=>{slideIndex=Math.max(0,Math.min(list.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));updateProjectSliderDots();},{passive:true});
- box.append(track,prev,next,dots);startProjectSliderAutoplay();
+ track.addEventListener('scroll',()=>{const width=Math.max(1,track.clientWidth),position=Math.round(track.scrollLeft/width);if(position>=list.length){slideIndex=0;}else{slideIndex=Math.max(0,position);}updateProjectSliderDots();},{passive:true});
+ box.append(track,dots);startProjectSliderAutoplay();
 }
 function renderPublicAbout(a){const vals=[['Company Name',a.company],['Project Name',a.project],['Client Details',a.client],['Consultant & Contractor',a.consultant],['Project Location',a.location]];const el=document.querySelector('#about .about-copy');if(el)el.innerHTML=vals.filter(x=>x[1]).map(([k,v])=>'<p><strong>'+escAdmin(k)+':</strong> '+escAdmin(v).replace(/\n/g,'<br>')+'</p>').join('')||'<p>Project information will be updated soon.</p>';const credit=document.querySelector('#about .developer-credit strong');if(credit)credit.textContent=a.developer||'RFI Pro Development Team';}
 function renderPublicContacts(list){const el=document.querySelector('#contacts .contact-list');if(!el)return;el.innerHTML=list.map(c=>{const phone=String(c.phone||'').trim(),wa=String(c.whatsapp||'').replace(/\D/g,'');return '<div class="contact-card"><img class="contact-photo" src="'+escAdmin(c.photo||'')+'" alt="'+escAdmin(c.name)+'"><div class="contact-info"><strong>'+escAdmin(c.name)+'</strong><span>'+escAdmin(c.designation)+'</span></div><div class="contact-actions"><a class="call-action '+(phone?'':'is-disabled')+'" '+(phone?'href="tel:'+escAdmin(phone)+'"':'aria-disabled="true"')+' aria-label="Call '+escAdmin(c.name)+'" title="Call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 8.71a16 16 0 0 0 6 6l1.25-1.25a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg></a><a class="whatsapp '+(wa?'':'is-disabled')+'" '+(wa?'href="https://wa.me/'+wa+'" target="_blank" rel="noopener"':'aria-disabled="true"')+' aria-label="WhatsApp '+escAdmin(c.name)+'" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.6 1 1.4 1.7 2.4 2.2.3.2.5.1.7-.1l.7-.8c.2-.2.4-.3.7-.2l1.5.7c.3.1.4.3.4.5 0 .5-.2 1.1-.6 1.4-.5.4-1.1.6-1.7.5-1-.1-2.2-.6-3.5-1.7-1.2-1-2.1-2.3-2.4-3.3-.3-.9-.1-1.7.3-2.2z"/></svg></a></div></div>';}).join('')||'<p>No staff contacts added yet.</p>';}
