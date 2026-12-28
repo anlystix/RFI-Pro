@@ -913,7 +913,7 @@ async function refreshCurrentScreen(){
   else if(name==='dpr'){await loadUserDprRows();}
   else if(name==='contacts'||name==='about'){await loadPublicSiteContent();}
   else if(name==='admin'){
-   if($('adminUserActivityPane')&&!$('adminUserActivityPane').hidden&&adminSelectedUserId){await loadAdminUserActivity(adminSelectedUserId);}
+   if($('adminUserActivityPane')&&!$('adminUserActivityPane').hidden&&adminSelectedUserId){await openAdminUserActivity(adminSelectedUserId);}
    else if($('adminUserDetailPane')&&!$('adminUserDetailPane').hidden&&adminSelectedUserId){openAdminUserDetail(adminSelectedUserId);}
    else{
     const active=[...document.querySelectorAll('.admin-tabs button')].find(b=>b.classList.contains('active'));
