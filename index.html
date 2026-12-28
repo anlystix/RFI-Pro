@@ -847,7 +847,37 @@ async function openGroupChat(){showScreen('groupChat');await refreshGroupChatAcc
 let groupChatIsAdmin=false;
 async function refreshGroupChatAccess(){const body=$('groupChatBody'),locked=$('groupChatLocked');if(!rfiAccount){body.hidden=true;locked.hidden=false;return;}try{const token=localStorage.getItem(RFI_SESSION_KEY);const access=await rfiRpc('rfi_group_chat_access',{p_token_hash:await hashRfiToken(token)});groupChatIsAdmin=!!access.is_admin;body.hidden=!access.allowed;locked.hidden=!!access.allowed;if(access.allowed)await loadGroupChatMessages();}catch(e){body.hidden=true;locked.hidden=false;}}
 function showGroupChatSkeleton(){const box=$('groupChatMessages');box.innerHTML='<div class="group-chat-skeleton-wrap" aria-label="Loading messages"><div class="group-chat-skeleton"></div><div class="group-chat-skeleton right"></div><div class="group-chat-skeleton"></div><div class="group-chat-skeleton right"></div><div class="group-chat-skeleton"></div></div>';box.dataset.loaded='false';}
-async function loadGroupChatMessages(){if(!$('groupChatBody')||$('groupChatBody').hidden)return;const box=$('groupChatMessages');if(box.dataset.loaded!=='true'&&!box.querySelector('.group-chat-skeleton'))showGroupChatSkeleton();try{const token=localStorage.getItem(RFI_SESSION_KEY),tokenHash=await hashRfiToken(token);const rows=await rfiRpc('rfi_group_chat_list',{p_token_hash:tokenHash});box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';box.querySelectorAll('[data-pin-id]').forEach(btn=>btn.addEventListener('click',()=>toggleGroupChatPin(btn.dataset.pinId,btn.dataset.pinValue==='true')));for(const el of box.querySelectorAll('.chat-media')){const {data,error}=await authClient.storage.from('rfi-group-chat').createSignedUrl(el.dataset.path,3600);if(error)continue;const url=data.signedUrl;if(el.dataset.type.startsWith('image/'))el.innerHTML='<img class="media-preview" src="'+url+'" alt="'+escAdmin(el.dataset.name)+'">';else if(el.dataset.type.startsWith('video/'))el.innerHTML='<video controls preload="metadata" src="'+url+'"></video>';else el.innerHTML='<a class="media-link" href="'+url+'" target="_blank" rel="noopener">📎 '+escAdmin(el.dataset.name)+'</a>';}box.dataset.loaded='true';box.scrollTop=box.scrollHeight;}catch(e){if(box.dataset.loaded!=='true')box.innerHTML='<div class="group-chat-empty">Unable to load messages. Please try again.</div>';toast(e.message||'Could not load Group Chat.');}}
+let groupChatLoadInFlight=false;
+async function loadGroupChatMessages(){
+ if(!$('groupChatBody')||$('groupChatBody').hidden||groupChatLoadInFlight)return;
+ groupChatLoadInFlight=true;
+ const box=$('groupChatMessages');
+ const hadMessages=box.dataset.loaded==='true';
+ if(!hadMessages)showGroupChatSkeleton();
+ try{
+  const token=localStorage.getItem(RFI_SESSION_KEY);
+  if(!token)throw new Error('Session expired. Please login again.');
+  const tokenHash=await hashRfiToken(token);
+  const rows=await rfiRpc('rfi_group_chat_list',{p_token_hash:tokenHash});
+  if(!Array.isArray(rows))throw new Error('Unexpected message response from server.');
+  box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';
+  box.querySelectorAll('[data-pin-id]').forEach(btn=>btn.addEventListener('click',()=>toggleGroupChatPin(btn.dataset.pinId,btn.dataset.pinValue==='true')));
+  for(const el of box.querySelectorAll('.chat-media')){
+   const {data,error}=await authClient.storage.from('rfi-group-chat').createSignedUrl(el.dataset.path,3600);
+   if(error){el.textContent='Attachment unavailable';continue;}
+   const url=data.signedUrl;
+   if((el.dataset.type||'').startsWith('image/'))el.innerHTML='<img class="media-preview" src="'+url+'" alt="'+escAdmin(el.dataset.name)+'">';
+   else if((el.dataset.type||'').startsWith('video/'))el.innerHTML='<video controls preload="metadata" src="'+url+'"></video>';
+   else el.innerHTML='<a class="media-link" href="'+url+'" target="_blank" rel="noopener">📎 '+escAdmin(el.dataset.name)+'</a>';
+  }
+  box.dataset.loaded='true';
+  box.scrollTop=box.scrollHeight;
+ }catch(e){
+  console.error('Group Chat load failed:',e);
+  if(!hadMessages)box.innerHTML='<div class="group-chat-empty">Could not load messages. Tap refresh to try again.</div>';
+  toast(e.message||'Could not load Group Chat.');
+ }finally{groupChatLoadInFlight=false;}
+}
 async function toggleGroupChatPin(id,pinned){try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_pin',{p_token_hash:await hashRfiToken(token),p_message_id:id,p_pinned:pinned});await loadGroupChatMessages();}catch(e){toast(e.message||'Could not update pin.');}}
 let groupChatAttachment=null;
 function setGroupChatAttachment(input){groupChatAttachment=input.files&&input.files[0]||null;const label=$('groupChatAttachmentName');label.hidden=!groupChatAttachment;label.textContent=groupChatAttachment?groupChatAttachment.name+' · '+(groupChatAttachment.size/1024/1024).toFixed(1)+' MB':'';if(groupChatAttachment&&groupChatAttachment.size>20*1024*1024){toast('Maximum attachment size is 20 MB.');input.value='';groupChatAttachment=null;label.hidden=true;}}
