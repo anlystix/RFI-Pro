@@ -525,8 +525,14 @@ body.auth-check .app{visibility:hidden}
 @media(min-width:620px){.admin-module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-module-card{min-height:170px;padding:18px}}
 
 /* Admin cards open their modules as independent full-screen pages */
-#admin .admin-pane.admin-fullscreen-pane{display:block!important;position:fixed!important;inset:0!important;z-index:10040!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:#111416!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;}
-#admin .admin-pane.admin-fullscreen-pane>.admin-module-back{position:sticky;top:0;z-index:2;display:flex;width:max-content;max-width:100%;margin:0 0 18px!important;background:#20272d;color:#f5a15c;border:1px solid #3b454d;border-radius:10px;padding:11px 14px;font-size:12px;font-weight:800;box-shadow:0 5px 16px #0005}
+/* Minimal, identical full-screen header for all eight admin modules */
+#admin.admin-module-open>.admin-topbar,
+#admin.admin-module-open>.admin-overview-head,
+#admin.admin-module-open>.admin-stats{display:none!important}
+#admin .admin-pane.admin-fullscreen-pane{display:block!important;position:fixed!important;inset:0!important;z-index:10040!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:calc(76px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:#111416!important;border:0!important;border-radius:0!important;box-sizing:border-box!important}
+#admin .admin-module-header{position:fixed;top:0;left:0;right:0;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;z-index:10042;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#111416;border-bottom:1px solid #30353a}
+#admin .admin-module-header button{justify-self:start;display:grid;place-items:center;width:38px;height:38px;border:1px solid #3b454d;border-radius:11px;background:#20272d;color:#f5a15c;font-size:22px;line-height:1}
+#admin .admin-module-header strong{grid-column:2;font-size:15px;font-weight:850;color:#f4f4f4;text-align:center;white-space:nowrap}
 #admin .admin-pane.admin-fullscreen-pane .admin-section-heading{margin-top:4px}
 #admin .admin-pane.admin-fullscreen-pane .admin-card{margin:12px 0}
 </style>
@@ -766,7 +772,7 @@ function adminTab(tab){
  Object.values(paneIds).forEach(id=>{const el=$(id);if(el){const active=!home&&id===paneIds[tab];el.hidden=!active;el.classList.toggle('admin-fullscreen-pane',active);}});
  $('admin').classList.toggle('admin-module-open',!home);
  ['adminUserDetailPane','adminUserActivityPane'].forEach(id=>{if($(id))$(id).hidden=true;});
- if(!home){const el=$(paneIds[tab]);if(!el){toast('This admin section is not available.');return false;}if(!el.querySelector(':scope > .admin-module-back')){const back=document.createElement('button');back.type='button';back.className='admin-module-back';back.textContent='← All Admin Sections';back.onclick=()=>adminTab('home');el.insertBefore(back,el.firstChild);}}
+ if(!home){const el=$(paneIds[tab]);if(!el){toast('This admin section is not available.');return false;}let header=el.querySelector(':scope > .admin-module-header');if(!header){header=document.createElement('div');header.className='admin-module-header';const back=document.createElement('button');back.type='button';back.setAttribute('aria-label','Back to admin cards');back.textContent='←';back.onclick=()=>adminTab('home');const heading=document.createElement('strong');header.append(back,heading);el.insertBefore(header,el.firstChild);}header.querySelector('strong').textContent=({users:'Users',rfi:'RFI',dpr:'DPR',drawings:'Drawings',activity:'Activity',slider:'Home Slider',contact:'Contacts',about:'About'}[tab]||'Admin');}
  if(tab==='dpr'){loadAdminDocuments('dpr','adminDocsList');loadAdminDprRows();}
  if(tab==='drawings')loadAdminDocuments('drawing','adminDrawingDocsList');
  if(tab==='rfi')loadAdminRfis();
