@@ -633,15 +633,15 @@ body.auth-check .app{visibility:hidden}
   <div class="admin-stat"><span class="admin-stat-icon docs">▤</span><strong id="adminDocs">—</strong><span>DPR / Drawings</span></div>
  </div>
  <div class="admin-module-grid" id="adminModuleCards">
- <button class="admin-module-card" onclick="adminTab('users',this)"><span class="admin-module-icon users">♙</span><strong>Users</strong><small>Create accounts, manage users and access permissions</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('rfi',this)"><span class="admin-module-icon rfi">▤</span><strong>RFI</strong><small>View and manage submitted RFI records</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('dpr',this)"><span class="admin-module-icon dpr">▥</span><strong>DPR</strong><small>Manage daily progress report data</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('drawings',this)"><span class="admin-module-icon dpr">▤</span><strong>Drawings</strong><small>Manage project drawings and revisions</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('activity',this)"><span class="admin-module-icon activity">◷</span><strong>Activity</strong><small>Review recent administrator activity</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('slider',this)"><span class="admin-module-icon slider">▧</span><strong>Home Slider</strong><small>Upload and manage Home page images</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('contact',this)"><span class="admin-module-icon contact">♧</span><strong>Contacts</strong><small>Edit staff contact cards and details</small><i>Open section →</i></button>
- <button class="admin-module-card" onclick="adminTab('about',this)"><span class="admin-module-icon about">ⓘ</span><strong>About</strong><small>Update project and company information</small><i>Open section →</i></button>
-</div><div class="admin-tabs" id="adminTabs"><button class="active" onclick="adminTab('users',this)">Users</button><button onclick="adminTab('rfi',this)">RFI</button><button onclick="adminTab('files',this)">DPR</button><button onclick="adminTab('activity',this)">Activity</button><button onclick="adminTab('slider',this)">Slider</button><button onclick="adminTab('contact',this)">Contact</button><button onclick="adminTab('about',this)">About</button></div>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('users')" data-admin-tab="users"><span class="admin-module-icon users">♙</span><strong>Users</strong><small>Create accounts, manage users and access permissions</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('rfi')" data-admin-tab="rfi"><span class="admin-module-icon rfi">▤</span><strong>RFI</strong><small>View and manage submitted RFI records</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('dpr')" data-admin-tab="dpr"><span class="admin-module-icon dpr">▥</span><strong>DPR</strong><small>Manage daily progress report data</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('drawings')" data-admin-tab="drawings"><span class="admin-module-icon dpr">▤</span><strong>Drawings</strong><small>Manage project drawings and revisions</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('activity')" data-admin-tab="activity"><span class="admin-module-icon activity">◷</span><strong>Activity</strong><small>Review recent administrator activity</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('slider')" data-admin-tab="slider"><span class="admin-module-icon slider">▧</span><strong>Home Slider</strong><small>Upload and manage Home page images</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('contact')" data-admin-tab="contact"><span class="admin-module-icon contact">♧</span><strong>Contacts</strong><small>Edit staff contact cards and details</small><i>Open section →</i></button>
+ <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('about')" data-admin-tab="about"><span class="admin-module-icon about">ⓘ</span><strong>About</strong><small>Update project and company information</small><i>Open section →</i></button>
+</div>
  <div id="adminUsersPane" class="admin-pane">
   <div class="admin-section-heading"><div><h3>User management</h3><p>Create accounts and manage permissions.</p></div><span class="admin-count" class="admin-user-count">Accounts</span></div>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
@@ -659,8 +659,7 @@ body.auth-check .app{visibility:hidden}
  <div id="adminRfiPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>All RFI records</h3><p>Manage every user's RFI.</p></div><button class="admin-action" onclick="loadAdminRfis()">Refresh</button></div><div class="admin-card"><input id="adminRfiSearch" placeholder="Search RFI, user, project or location" oninput="filterAdminRfis()"><div id="adminRfiList">Open RFI tab to load records.</div></div></div>
  <div id="adminDprPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>DPR statement</h3><p>Paste Excel cells or import a CSV file.</p></div></div><div class="admin-card admin-dpr-sheet"><div class="admin-dpr-toolbar"><label class="admin-action" for="adminDprCsv">Import CSV</label><input id="adminDprCsv" type="file" accept=".csv,text/csv" onchange="adminImportDprFile(this)" hidden><button class="admin-action" onclick="adminImportDprPaste()">Import pasted rows</button></div><textarea id="adminDprPaste" placeholder="Copy cells from Excel and paste here. First row = headings."></textarea><div id="adminDprPreview" class="admin-dpr-preview"></div><div class="admin-dpr-table-wrap"><table id="adminDprTable"><tbody><tr><td>No DPR data loaded.</td></tr></tbody></table></div></div><div class="admin-card"><h3>Upload DPR file</h3><input id="adminFileTitle" placeholder="DPR title"><input id="adminFileRevision" placeholder="Date / revision"><input id="adminFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv"><textarea id="adminFileDescription" placeholder="Description"></textarea><button class="admin-action" onclick="adminUploadFile('dpr')">Upload DPR</button></div><div class="admin-card"><h3>Uploaded DPR files</h3><div id="adminDocsList"></div></div></div>
  <div id="adminDrawingsPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>Project drawings</h3><p>Manage drawings and revisions separately.</p></div></div><div class="admin-card"><h3>Upload drawing</h3><input id="adminDrawingTitle" placeholder="Drawing title / number"><input id="adminDrawingRevision" placeholder="Revision"><input id="adminDrawingFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.dwg,.dxf"><textarea id="adminDrawingDescription" placeholder="Drawing description"></textarea><button class="admin-action" onclick="adminUploadDrawing()">Upload drawing</button></div><div class="admin-card"><h3>Uploaded drawings</h3><div id="adminDrawingDocsList"></div></div></div>
- <div id="adminSitePane" class="admin-pane" hidden>
-  <div id="adminAboutSection"><div class="admin-section-heading"><div><h3>About page</h3><p>Edit project information shown to all users.</p></div></div>
+ <div id="adminAboutPane" class="admin-pane" hidden><div id="adminAboutSection"><div class="admin-section-heading"><div><h3>About page</h3><p>Edit project information shown to all users.</p></div></div>
   <div class="admin-card admin-site-editor">
    <label>Company name<input id="siteCompany" placeholder="Company name"></label>
    <label>Project name<input id="siteProject" placeholder="Project name"></label>
@@ -670,22 +669,23 @@ body.auth-check .app{visibility:hidden}
    <label>Developer credit<input id="siteDeveloper" placeholder="Riyaz Dev"></label>
    <button class="admin-action" onclick="saveAdminSiteContent()">Save About details</button>
   </div>
-  </div><div id="adminSliderSection"><div class="admin-section-heading"><div><h3>Home image slider</h3><p>Upload, replace or remove the project images shown on Home. Changes stay live until you change them.</p></div></div>
+  </div></div>
+  <div id="adminSliderPane" class="admin-pane" hidden><div id="adminSliderSection"><div class="admin-section-heading"><div><h3>Home image slider</h3><p>Upload, replace or remove the project images shown on Home. Changes stay live until you change them.</p></div></div>
   <div class="admin-card admin-site-editor">
    <label>Choose project images<input id="siteSliderFiles" type="file" accept="image/*" multiple onchange="addAdminSliderImages(this)"></label>
    <p class="admin-muted">Images are automatically resized to a wide 16:9 format. Maximum 8 images.</p>
    <div id="adminSliderImages" class="admin-slider-images"></div>
    <button class="admin-action" onclick="publishAdminSlider()">Publish Home Slider</button>
   </div>
-  </div><div id="adminContactSection"><div class="admin-section-heading"><div><h3>Staff contacts</h3><p>Add, edit or remove contact cards.</p></div><button class="admin-action" onclick="newAdminContact()">＋ Add contact</button></div>
+  </div></div>
+  <div id="adminContactPane" class="admin-pane" hidden><div id="adminContactSection"><div class="admin-section-heading"><div><h3>Staff contacts</h3><p>Add, edit or remove contact cards.</p></div><button class="admin-action" onclick="newAdminContact()">＋ Add contact</button></div>
   <div class="admin-card admin-site-editor">
    <input id="siteContactName" placeholder="Staff name"><input id="siteContactRole" placeholder="Designation"><input id="siteContactPhone" inputmode="tel" placeholder="Phone number with country code"><input id="siteContactWhatsapp" inputmode="tel" placeholder="WhatsApp number with country code"><input id="siteContactPhoto" placeholder="Photo URL (https://...)">
    <div class="admin-site-actions"><button class="admin-action" onclick="saveAdminContact()">Save contact</button><button class="admin-action secondary" onclick="newAdminContact()">Clear / New</button></div>
    <div id="adminSiteContactsList"></div>
-   <button class="admin-action" onclick="saveAdminSiteContent()">Publish About & Contacts</button>
-  </div></div>
- </div>
- <div id="adminActivityPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>Recent activity</h3><p>Latest administrator actions.</p></div></div><div class="admin-card"><div id="adminAuditList"></div></div></div>
+   
+  </div></div></div>
+  <div id="adminActivityPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>Recent activity</h3><p>Latest administrator actions.</p></div></div><div class="admin-card"><div id="adminAuditList"></div></div></div>
 </section>
 <section class="screen" id="profile">
 <div id="profileHomePage"><div class="profile-topbar"><button onclick="showScreen('home')">← Back</button><strong>Profile</strong><span></span></div>
@@ -749,19 +749,25 @@ let adminUsersCache=[];
 async function adminCall(name,args={}){const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Please login again.');return await rfiRpc(name,{p_token_hash:await hashRfiToken(token),...args});}
 let adminMyRole='user',adminMyPermissions={};
 
-function adminTab(tab,btn){
- const siteTab=['about','contact','slider'].includes(tab);
- if(tab!=='home'&&adminMyRole==='limited_admin'&&!(adminMyPermissions[tab]||siteTab&&adminMyPermissions.site)){toast('You do not have access to this section.');return;}
+function adminTab(tab){
+ const paneIds={users:'adminUsersPane',rfi:'adminRfiPane',dpr:'adminDprPane',drawings:'adminDrawingsPane',activity:'adminActivityPane',slider:'adminSliderPane',contact:'adminContactPane',about:'adminAboutPane'};
+ const siteTab=['about','contact','slider'].includes(tab),home=tab==='home';
+ if(!home&&adminMyRole==='limited_admin'&&!(adminMyPermissions[tab]||siteTab&&adminMyPermissions.site)){toast('You do not have access to this section.');return false;}
  $('admin').classList.remove('user-detail-mode');
- const title=document.querySelector('#admin .admin-topbar strong');if(title)title.textContent=tab==='home'?'Control panel':({users:'User Management',rfi:'RFI Management',dpr:'DPR',drawings:'Drawings',activity:'Activity Log',slider:'Home Slider',contact:'Staff Contacts',about:'About Page'}[tab]||'Control panel');
- const home=tab==='home';$('adminModuleCards').hidden=!home;$('adminTabs').hidden=true;
- $('adminUsersPane').hidden=home||tab!=='users';$('adminRfiPane').hidden=home||tab!=='rfi';$('adminDprPane').hidden=home||tab!=='dpr';$('adminDrawingsPane').hidden=home||tab!=='drawings';$('adminActivityPane').hidden=home||tab!=='activity';$('adminSitePane').hidden=home||!siteTab;
- if($('adminAboutSection'))$('adminAboutSection').hidden=tab!=='about';if($('adminContactSection'))$('adminContactSection').hidden=tab!=='contact';if($('adminSliderSection'))$('adminSliderSection').hidden=tab!=='slider';
- if($('adminUserDetailPane'))$('adminUserDetailPane').hidden=true;if($('adminUserActivityPane'))$('adminUserActivityPane').hidden=true;
- if(!home){const pane=tab==='users'?'adminUsersPane':tab==='rfi'?'adminRfiPane':tab==='dpr'?'adminDprPane':tab==='drawings'?'adminDrawingsPane':tab==='activity'?'adminActivityPane':'adminSitePane';const el=$(pane);if(el&&!el.querySelector(':scope > .admin-module-back')){const back=document.createElement('button');back.type='button';back.className='admin-module-back';back.textContent='← All Admin Sections';back.onclick=()=>adminTab('home');el.insertBefore(back,el.firstChild);}}
- if(tab==='dpr'){loadAdminDocuments('dpr','adminDocsList');loadAdminDprRows();}if(tab==='drawings')loadAdminDocuments('drawing','adminDrawingDocsList');if(tab==='rfi')loadAdminRfis();if(tab==='activity')loadAdminActivity();if(siteTab)loadAdminSiteContent();
+ const title=document.querySelector('#admin .admin-topbar strong');
+ if(title)title.textContent=home?'Control panel':({users:'User Management',rfi:'RFI Management',dpr:'DPR',drawings:'Drawings',activity:'Activity Log',slider:'Home Slider',contact:'Staff Contacts',about:'About Page'}[tab]||'Control panel');
+ $('adminModuleCards').hidden=!home;
+ Object.values(paneIds).forEach(id=>{const el=$(id);if(el)el.hidden=home||id!==paneIds[tab];});
+ ['adminUserDetailPane','adminUserActivityPane'].forEach(id=>{if($(id))$(id).hidden=true;});
+ if(!home){const el=$(paneIds[tab]);if(!el){toast('This admin section is not available.');return false;}if(!el.querySelector(':scope > .admin-module-back')){const back=document.createElement('button');back.type='button';back.className='admin-module-back';back.textContent='← All Admin Sections';back.onclick=()=>adminTab('home');el.insertBefore(back,el.firstChild);}}
+ if(tab==='dpr'){loadAdminDocuments('dpr','adminDocsList');loadAdminDprRows();}
+ if(tab==='drawings')loadAdminDocuments('drawing','adminDrawingDocsList');
+ if(tab==='rfi')loadAdminRfis();
+ if(tab==='activity')loadAdminActivity();
+ if(siteTab)loadAdminSiteContent();
+ return true;
 }
-async function loadAdminPermissions(){const token=localStorage.getItem(RFI_SESSION_KEY);const p=await rfiRpc('rfi_admin_my_permissions',{p_token_hash:await hashRfiToken(token)});adminMyRole=p.role;adminMyPermissions=p.permissions||{};document.querySelectorAll('.admin-tabs button').forEach(b=>{const key=b.getAttribute('onclick')?.match(/adminTab\('([^']+)'/)?.[1];if(key){const perm=key==='dpr'||key==='drawings'?'dpr':['about','contact','slider'].includes(key)?'site':key;b.hidden=adminMyRole==='limited_admin'&&!adminMyPermissions[perm];}});document.querySelectorAll('.admin-module-card').forEach(b=>{const key=b.getAttribute('onclick')?.match(/adminTab\('([^']+)'/)?.[1];const site=['about','contact','slider'].includes(key);b.hidden=adminMyRole==='limited_admin'&&!(adminMyPermissions[key]||site&&adminMyPermissions.site);});adminTab('home');}
+async function loadAdminPermissions(){const token=localStorage.getItem(RFI_SESSION_KEY);const p=await rfiRpc('rfi_admin_my_permissions',{p_token_hash:await hashRfiToken(token)});adminMyRole=p.role;adminMyPermissions=p.permissions||{};document.querySelectorAll('.admin-module-card').forEach(b=>{const key=b.dataset.adminTab;const site=['about','contact','slider'].includes(key);const perm=key==='dpr'||key==='drawings'?'dpr':key;b.hidden=adminMyRole==='limited_admin'&&!(adminMyPermissions[perm]||site&&adminMyPermissions.site);});adminTab('home');}
 let adminSiteAbout={},adminSiteContacts=[],adminSiteSliderImages=[],adminEditingContact=-1;
 const defaultSiteContacts=[
 {name:'Staff Name',designation:'Project Manager',phone:'',whatsapp:'',photo:'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=160&h=160&fit=crop&crop=faces'},
