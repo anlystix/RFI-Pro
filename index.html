@@ -556,6 +556,10 @@ body.auth-check .app{visibility:hidden}
 #admin .admin-pane.admin-fullscreen-pane>.admin-table-wrap{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 #admin .admin-pane.admin-fullscreen-pane>.admin-tool{border-left:0!important;border-right:0!important;border-radius:0!important}
 #admin .admin-pane.admin-fullscreen-pane>.admin-card{border-left:0!important;border-right:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* Remove redundant module descriptions between the fixed admin header and controls. */
+.admin-pane-toolbar{display:flex;justify-content:flex-end;align-items:center;padding:10px 15px 0;margin:0}
+.admin-pane-toolbar .admin-action{margin:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -676,7 +680,6 @@ body.auth-check .app{visibility:hidden}
  <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('about')" data-admin-tab="about"><span class="admin-module-icon about">ⓘ</span><strong>About</strong><small>Update project and company information</small><i>Open section →</i></button>
 </div>
  <div id="adminUsersPane" class="admin-pane">
-  <div class="admin-section-heading"><div><h3>User management</h3><p>Create accounts and manage permissions.</p></div><span class="admin-count" class="admin-user-count">Accounts</span></div>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">⇧</span><span><b>Bulk create users</b><small>Create multiple accounts using JSON</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><p class="admin-muted">JSON format: name, phone, password.</p><textarea id="bulkUsersJson" placeholder='[{"name":"Site Engineer","phone":"9876543210","password":"TempPass123"}]'></textarea><button class="admin-action" onclick="adminBulkCreate()">Create bulk accounts</button></div></details>
   <details class="admin-tool admin-all-users"><summary><span class="admin-tool-symbol">♙</span><span><b>All users</b><small>View accounts, status and feature permissions</small></span><span class="admin-count" id="adminUserCount">Accounts</span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body">  <div class="admin-card admin-directory"><div class="admin-directory-head"><div><h3>All users</h3><p>Account status and feature permissions</p></div><span class="admin-live-dot">LIVE</span></div><input id="adminUserSearch" placeholder="⌕  Search by name or mobile number" oninput="filterAdminUsers()"><div id="adminUsersList">Loading...</div></div></div></details>
@@ -689,10 +692,10 @@ body.auth-check .app{visibility:hidden}
   <div class="admin-detail-top"><button class="admin-detail-back" onclick="backToAdminUserDetail()">← Back to Details</button><span class="admin-kicker">USER ACTIVITY</span></div>
   <div id="adminUserActivityContent"></div>
  </div>
- <div id="adminRfiPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>All RFI records</h3><p>Manage every user's RFI.</p></div><button class="admin-action" onclick="loadAdminRfis()">Refresh</button></div><div class="admin-card"><input id="adminRfiSearch" placeholder="Search RFI, user, project or location" oninput="filterAdminRfis()"><div id="adminRfiList">Open RFI tab to load records.</div></div></div>
- <div id="adminDprPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>DPR statement</h3><p>Paste Excel cells or import a CSV file.</p></div></div><div class="admin-card admin-dpr-sheet"><div class="admin-dpr-toolbar"><label class="admin-action" for="adminDprCsv">Import CSV</label><input id="adminDprCsv" type="file" accept=".csv,text/csv" onchange="adminImportDprFile(this)" hidden><button class="admin-action" onclick="adminImportDprPaste()">Import pasted rows</button></div><textarea id="adminDprPaste" placeholder="Copy cells from Excel and paste here. First row = headings."></textarea><div id="adminDprPreview" class="admin-dpr-preview"></div><div class="admin-dpr-table-wrap"><table id="adminDprTable"><tbody><tr><td>No DPR data loaded.</td></tr></tbody></table></div></div><div class="admin-card"><h3>Upload DPR file</h3><input id="adminFileTitle" placeholder="DPR title"><input id="adminFileRevision" placeholder="Date / revision"><input id="adminFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv"><textarea id="adminFileDescription" placeholder="Description"></textarea><button class="admin-action" onclick="adminUploadFile('dpr')">Upload DPR</button></div><div class="admin-card"><h3>Uploaded DPR files</h3><div id="adminDocsList"></div></div></div>
- <div id="adminDrawingsPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>Project drawings</h3><p>Manage drawings and revisions separately.</p></div></div><div class="admin-card"><h3>Upload drawing</h3><input id="adminDrawingTitle" placeholder="Drawing title / number"><input id="adminDrawingRevision" placeholder="Revision"><input id="adminDrawingFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.dwg,.dxf"><textarea id="adminDrawingDescription" placeholder="Drawing description"></textarea><button class="admin-action" onclick="adminUploadDrawing()">Upload drawing</button></div><div class="admin-card"><h3>Uploaded drawings</h3><div id="adminDrawingDocsList"></div></div></div>
- <div id="adminAboutPane" class="admin-pane" hidden><div id="adminAboutSection"><div class="admin-section-heading"><div><h3>About page</h3><p>Edit project information shown to all users.</p></div></div>
+ <div id="adminRfiPane" class="admin-pane" hidden><div class="admin-pane-toolbar"><button class="admin-action" onclick="loadAdminRfis()">Refresh</button></div><div class="admin-card"><input id="adminRfiSearch" placeholder="Search RFI, user, project or location" oninput="filterAdminRfis()"><div id="adminRfiList">Open RFI tab to load records.</div></div></div>
+ <div id="adminDprPane" class="admin-pane" hidden><div class="admin-card admin-dpr-sheet"><div class="admin-dpr-toolbar"><label class="admin-action" for="adminDprCsv">Import CSV</label><input id="adminDprCsv" type="file" accept=".csv,text/csv" onchange="adminImportDprFile(this)" hidden><button class="admin-action" onclick="adminImportDprPaste()">Import pasted rows</button></div><textarea id="adminDprPaste" placeholder="Copy cells from Excel and paste here. First row = headings."></textarea><div id="adminDprPreview" class="admin-dpr-preview"></div><div class="admin-dpr-table-wrap"><table id="adminDprTable"><tbody><tr><td>No DPR data loaded.</td></tr></tbody></table></div></div><div class="admin-card"><h3>Upload DPR file</h3><input id="adminFileTitle" placeholder="DPR title"><input id="adminFileRevision" placeholder="Date / revision"><input id="adminFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv"><textarea id="adminFileDescription" placeholder="Description"></textarea><button class="admin-action" onclick="adminUploadFile('dpr')">Upload DPR</button></div><div class="admin-card"><h3>Uploaded DPR files</h3><div id="adminDocsList"></div></div></div>
+ <div id="adminDrawingsPane" class="admin-pane" hidden><div class="admin-card"><h3>Upload drawing</h3><input id="adminDrawingTitle" placeholder="Drawing title / number"><input id="adminDrawingRevision" placeholder="Revision"><input id="adminDrawingFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.dwg,.dxf"><textarea id="adminDrawingDescription" placeholder="Drawing description"></textarea><button class="admin-action" onclick="adminUploadDrawing()">Upload drawing</button></div><div class="admin-card"><h3>Uploaded drawings</h3><div id="adminDrawingDocsList"></div></div></div>
+ <div id="adminAboutPane" class="admin-pane" hidden><div id="adminAboutSection">
   <div class="admin-card admin-site-editor">
    <label>Company name<input id="siteCompany" placeholder="Company name"></label>
    <label>Project name<input id="siteProject" placeholder="Project name"></label>
@@ -703,7 +706,7 @@ body.auth-check .app{visibility:hidden}
    <button class="admin-action" onclick="saveAdminSiteContent()">Save About details</button>
   </div>
   </div></div>
-  <div id="adminSliderPane" class="admin-pane" hidden><div id="adminSliderSection"><div class="admin-section-heading"><div><h3>Home image slider</h3><p>Upload, replace or remove the project images shown on Home. Changes stay live until you change them.</p></div></div>
+  <div id="adminSliderPane" class="admin-pane" hidden><div id="adminSliderSection">
   <div class="admin-card admin-site-editor">
    <label>Choose project images<input id="siteSliderFiles" type="file" accept="image/*" multiple onchange="addAdminSliderImages(this)"></label>
    <p class="admin-muted">Images are automatically resized to a wide 16:9 format. Maximum 8 images.</p>
@@ -711,14 +714,14 @@ body.auth-check .app{visibility:hidden}
    <button class="admin-action" onclick="publishAdminSlider()">Publish Home Slider</button>
   </div>
   </div></div>
-  <div id="adminContactPane" class="admin-pane" hidden><div id="adminContactSection"><div class="admin-section-heading"><div><h3>Staff contacts</h3><p>Add, edit or remove contact cards.</p></div><button class="admin-action" onclick="newAdminContact()">＋ Add contact</button></div>
+  <div id="adminContactPane" class="admin-pane" hidden><div id="adminContactSection"><div class="admin-pane-toolbar"><button class="admin-action" onclick="newAdminContact()">＋ Add contact</button></div>
   <div class="admin-card admin-site-editor">
    <input id="siteContactName" placeholder="Staff name"><input id="siteContactRole" placeholder="Designation"><input id="siteContactPhone" inputmode="tel" placeholder="Phone number with country code"><input id="siteContactWhatsapp" inputmode="tel" placeholder="WhatsApp number with country code"><input id="siteContactPhoto" placeholder="Photo URL (https://...)">
    <div class="admin-site-actions"><button class="admin-action" onclick="saveAdminContact()">Save contact</button><button class="admin-action secondary" onclick="newAdminContact()">Clear / New</button></div>
    <div id="adminSiteContactsList"></div>
    
   </div></div></div>
-  <div id="adminActivityPane" class="admin-pane" hidden><div class="admin-section-heading"><div><h3>Recent activity</h3><p>Latest administrator actions.</p></div></div><div class="admin-card"><div id="adminAuditList"></div></div></div>
+  <div id="adminActivityPane" class="admin-pane" hidden><div class="admin-card"><div id="adminAuditList"></div></div></div>
 </section>
 <section class="screen" id="profile">
 <div id="profileHomePage"><div class="profile-topbar"><button onclick="showScreen('home')">← Back</button><strong>Profile</strong><span></span></div>
