@@ -535,6 +535,27 @@ body.auth-check .app{visibility:hidden}
 #admin .admin-module-header strong{grid-column:2;font-size:15px;font-weight:850;color:#f4f4f4;text-align:center;white-space:nowrap}
 #admin .admin-pane.admin-fullscreen-pane .admin-section-heading{margin-top:4px}
 #admin .admin-pane.admin-fullscreen-pane .admin-card{margin:12px 0}
+
+/* Edge-to-edge admin modules: use the whole viewport, not an inset panel */
+#admin.admin-module-open{position:static!important;overflow:visible!important}
+#admin .admin-pane.admin-fullscreen-pane{
+ position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+ inset:0!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
+ min-height:100vh!important;min-height:100dvh!important;margin:0!important;
+ padding:calc(58px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)!important;
+ border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
+ background:#111416!important;overflow-x:hidden!important;overflow-y:auto!important;
+ transform:none!important;box-sizing:border-box!important
+}
+#admin .admin-module-header{left:0!important;right:0!important;width:100vw!important;margin:0!important;border-radius:0!important}
+#admin .admin-pane.admin-fullscreen-pane>.admin-section-heading,
+#admin .admin-pane.admin-fullscreen-pane>.admin-tool,
+#admin .admin-pane.admin-fullscreen-pane>.admin-card,
+#admin .admin-pane.admin-fullscreen-pane>.admin-directory,
+#admin .admin-pane.admin-fullscreen-pane>.admin-list,
+#admin .admin-pane.admin-fullscreen-pane>.admin-table-wrap{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+#admin .admin-pane.admin-fullscreen-pane>.admin-tool{border-left:0!important;border-right:0!important;border-radius:0!important}
+#admin .admin-pane.admin-fullscreen-pane>.admin-card{border-left:0!important;border-right:0!important;border-radius:0!important;box-shadow:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
