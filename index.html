@@ -501,7 +501,7 @@ body.auth-check .app{visibility:hidden}
 .group-chat-locked{margin:50px 8px 0;padding:30px 20px;text-align:center;border:1px solid #41464a;border-radius:22px;background:linear-gradient(145deg,#222629,#17191b)}.group-lock-icon{font-size:38px;margin-bottom:12px}.group-chat-locked h2{font-size:20px;margin:0 0 9px;color:#fff}.group-chat-locked p{font-size:13px;color:#c4cbd0;line-height:1.6}.group-chat-locked small{font-size:11px;color:#e6a15e}
 #groupChat.screen.active{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:100dvh;margin:0;padding:0 14px calc(env(safe-area-inset-bottom) + 8px);overflow:hidden;background:#17191b}body:has(#groupChat.active) .bottomnav{display:none!important}.group-chat-body{display:flex;flex:1;flex-direction:column;min-height:0;height:auto;overflow:hidden}.group-chat-messages{min-height:0}.group-chat-compose{flex-shrink:0}.chat-attach-btn{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border-radius:50%;background:#292f32;color:#f4a15c;font-size:26px;cursor:pointer}.chat-attach-btn[hidden]{display:none!important}.group-chat-attachment-name{padding:5px 10px;color:#f0a15c;font-size:11px}.group-chat-message .media-preview{display:block;max-width:min(260px,65vw);max-height:240px;margin-top:7px;border-radius:10px;object-fit:contain}.group-chat-message .media-link{display:inline-block;margin-top:7px;color:#f5b16f;text-decoration:underline;overflow-wrap:anywhere}.group-chat-message video{max-width:min(260px,65vw);max-height:240px;margin-top:7px;border-radius:10px}
 .group-chat-messages{flex:1;overflow-y:auto;padding:8px 2px 14px;display:flex;flex-direction:column;gap:10px}.group-chat-message{max-width:84%;align-self:flex-start;background:#252a2d;border:1px solid #343b3e;border-radius:15px 15px 15px 4px;padding:9px 12px;color:#f2f4f5;overflow-wrap:anywhere}.group-chat-message.mine{align-self:flex-end;background:#49301f;border-color:#704322;border-radius:15px 15px 4px 15px}
-.group-chat-message .sender{font-size:10px;font-weight:800;color:#f0a15c;margin-bottom:4px}.group-chat-message .body{font-size:13px;line-height:1.5;white-space:pre-wrap}.group-chat-message .meta{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:9px;color:#aeb6bc;margin-top:5px}.chat-pin-btn{border:0;background:transparent;color:#f0a15c;font-size:9px;padding:0 2px}.chat-pin-btn{border:0;background:transparent;color:#f0a15c;font-size:9px;padding:0 2px}.group-chat-loading,.group-chat-empty{text-align:center;color:#89949b;font-size:12px;padding:30px 10px}
+.group-chat-message .sender{font-size:10px;font-weight:800;color:#f0a15c;margin-bottom:4px}.group-chat-message .body{font-size:13px;line-height:1.5;white-space:pre-wrap}.group-chat-message .meta{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:9px;color:#aeb6bc;margin-top:5px}.group-chat-message{touch-action:pan-y}.group-chat-delete-menu{position:fixed;z-index:99999;min-width:142px;padding:5px;background:#202528;border:1px solid #515b60;border-radius:11px;box-shadow:0 10px 30px #0009}.group-chat-delete-menu button{display:block;width:100%;padding:11px 13px;border:0;border-radius:7px;background:transparent;color:#ff7777;text-align:left;font-size:13px;font-weight:700}.group-chat-delete-menu button:active{background:#343b3e}.chat-pin-btn{border:0;background:transparent;color:#f0a15c;font-size:9px;padding:0 2px}.chat-pin-btn{border:0;background:transparent;color:#f0a15c;font-size:9px;padding:0 2px}.group-chat-loading,.group-chat-empty{text-align:center;color:#89949b;font-size:12px;padding:30px 10px}
 .group-chat-skeleton-wrap{display:flex;flex-direction:column;gap:13px;padding:12px 3px}
 .group-chat-skeleton{position:relative;overflow:hidden;width:min(76%,290px);height:66px;border-radius:15px;background:#252a2d;border:1px solid #343b3e}
 .group-chat-skeleton.right{align-self:flex-end;width:min(68%,250px);height:54px;background:#34271f}
@@ -865,8 +865,9 @@ async function loadGroupChatMessages(){
   const signature=JSON.stringify(rows.map(m=>[m.id,m.message,m.media_path,m.media_type,m.media_name,m.is_pinned,m.created_at]));
   if(hadMessages&&signature===groupChatLastRowsSignature)return;
   const previousTop=box.scrollTop,wasNearBottom=box.scrollHeight-box.clientHeight-previousTop<90;
-  box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';
+  box.innerHTML=rows.length?rows.map(m=>'<div class="group-chat-message '+(m.sender_id===rfiAccount?.id?'mine':'')+'" data-chat-message-id="'+m.id+'" data-chat-sender-id="'+m.sender_id+'"><div class="sender">'+escAdmin(m.sender_name||'Project Member')+'</div><div class="body">'+escAdmin(m.message||'')+'</div>'+(m.media_path?'<div class="chat-media" data-path="'+escAdmin(m.media_path)+'" data-type="'+escAdmin(m.media_type||'')+'" data-name="'+escAdmin(m.media_name||'Attachment')+'"></div>':'')+'<div class="meta">'+(m.is_pinned?'📌 Pinned · ':'')+new Date(m.created_at).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(groupChatIsAdmin?'<button type="button" class="chat-pin-btn" data-pin-id="'+m.id+'" data-pin-value="'+(!m.is_pinned)+'">'+(m.is_pinned?'Unpin':'Pin')+'</button>':'')+'</div></div>').join(''):'<div class="group-chat-empty">No messages yet. Start the project conversation.</div>';
   box.querySelectorAll('[data-pin-id]').forEach(btn=>btn.addEventListener('click',()=>toggleGroupChatPin(btn.dataset.pinId,btn.dataset.pinValue==='true')));
+  bindGroupChatLongPress(box);
   const mediaEls=[...box.querySelectorAll('.chat-media')];
   await Promise.all(mediaEls.map(async el=>{
    const path=el.dataset.path,cache=groupChatMediaUrlCache.get(path);
@@ -888,6 +889,44 @@ async function loadGroupChatMessages(){
   toast(e.message||'Could not load Group Chat.');
  }finally{groupChatLoadInFlight=false;}
 }
+let groupChatPressTimer=null,groupChatPressTarget=null,groupChatMenu=null;
+function hideGroupChatDeleteMenu(){if(groupChatMenu){groupChatMenu.remove();groupChatMenu=null;}}
+function showGroupChatDeleteMenu(messageEl,x,y){
+ const own=messageEl.dataset.chatSenderId===rfiAccount?.id;
+ if(!own&&!groupChatIsAdmin)return;
+ hideGroupChatDeleteMenu();
+ const menu=document.createElement('div');menu.className='group-chat-delete-menu';
+ const btn=document.createElement('button');btn.type='button';btn.textContent='🗑  Delete message';
+ btn.addEventListener('click',()=>{hideGroupChatDeleteMenu();deleteGroupChatMessage(messageEl.dataset.chatMessageId);});
+ menu.appendChild(btn);document.body.appendChild(menu);groupChatMenu=menu;
+ menu.style.left=Math.max(8,Math.min(x,window.innerWidth-158))+'px';
+ menu.style.top=Math.max(8,Math.min(y,window.innerHeight-62))+'px';
+}
+function bindGroupChatLongPress(box){
+ box.querySelectorAll('[data-chat-message-id]').forEach(el=>{
+  el.oncontextmenu=e=>{e.preventDefault();showGroupChatDeleteMenu(el,e.clientX||20,e.clientY||20);};
+  el.onpointerdown=e=>{
+   if(e.target.closest('button,a,video'))return;
+   groupChatPressTarget=el;
+   const x=e.clientX||20,y=e.clientY||20;
+   groupChatPressTimer=setTimeout(()=>{showGroupChatDeleteMenu(el,x,y);groupChatPressTimer=null;},550);
+  };
+  const clear=()=>{if(groupChatPressTimer){clearTimeout(groupChatPressTimer);groupChatPressTimer=null;}};
+  el.onpointerup=clear;el.onpointercancel=clear;el.onpointerleave=clear;
+ });
+}
+async function deleteGroupChatMessage(id){
+ if(!confirm('Delete this message for everyone?'))return;
+ try{
+  const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Please login again.');
+  const result=await rfiRpc('rfi_group_chat_delete',{p_token_hash:await hashRfiToken(token),p_message_id:id});
+  if(result?.media_path){const removed=await authClient.storage.from('rfi-group-chat').remove([result.media_path]);if(removed.error)console.warn('Chat media cleanup failed:',removed.error);}
+  groupChatLastRowsSignature='';
+  await loadGroupChatMessages();
+  toast('Message deleted.');
+ }catch(e){toast(e.message||'Could not delete message.');}
+}
+document.addEventListener('pointerdown',e=>{if(groupChatMenu&&!e.target.closest('.group-chat-delete-menu'))hideGroupChatDeleteMenu();});
 async function toggleGroupChatPin(id,pinned){try{const token=localStorage.getItem(RFI_SESSION_KEY);await rfiRpc('rfi_group_chat_pin',{p_token_hash:await hashRfiToken(token),p_message_id:id,p_pinned:pinned});await loadGroupChatMessages();}catch(e){toast(e.message||'Could not update pin.');}}
 let groupChatAttachment=null;
 function setGroupChatAttachment(input){
