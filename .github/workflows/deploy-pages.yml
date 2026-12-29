@@ -33,7 +33,7 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text(encoding="utf-8")
-          blocks = re.findall(r'<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script\\s*>', html, flags=re.I | re.S)
+          blocks = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>', html, flags=re.I | re.S)
           if not blocks:
               raise SystemExit("No inline JavaScript found.")
           for i, block in enumerate(blocks, 1):
