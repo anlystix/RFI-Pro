@@ -42,7 +42,7 @@ jobs:
           PY
           for script in /tmp/rfi-inline-*.js; do node --check "$script"; done
       - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
