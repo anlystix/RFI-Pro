@@ -1119,7 +1119,7 @@ function sendChat(message){const q=String(message||'').trim();if(!q)return;const
 
 const dprRecords=[];const drawingRecords=[];
 let sharedDocuments=[];
-async function loadSharedDocuments(){try{const res=await fetch(ADMIN_API,{headers:{Authorization:'Bearer '+localStorage.getItem(RFI_SESSION_KEY)}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not load shared files.');sharedDocuments=data.documents||[];renderDprList();renderDrawingList();}catch(e){$('dprFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';$('drawingFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
+async function loadSharedDocuments(){try{const res=await fetch(ADMIN_API,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'x-rfi-session':localStorage.getItem(RFI_SESSION_KEY)||''}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not load shared files.');sharedDocuments=data.documents||[];renderDprList();renderDrawingList();}catch(e){$('dprFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';$('drawingFileList').innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';}}
 
 const DPR_COLUMNS=['Sr. No.','Date','Shift','Work Type','Work Location','Component & Activity','Work Description','Contractor','Skilled Labour','Unskilled Labour','Total Labour (Automatic)','Qty / Output','Status','Responsible Person','Remarks'];
 let userDprCache=[];
