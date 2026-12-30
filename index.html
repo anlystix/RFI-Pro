@@ -561,37 +561,54 @@ body.auth-check .app{visibility:hidden}
 .admin-pane-toolbar{display:flex;justify-content:flex-end;align-items:center;padding:10px 15px 0;margin:0}
 .admin-pane-toolbar .admin-action{margin:0}
 
-/* AI Automation visual showcase */
-.ai-automation-launch{border-color:#a75e2b!important;background:radial-gradient(circle at 90% 0,#633817 0,transparent 48%),linear-gradient(145deg,#25201c,#17191b)!important}
-.ai-automation-launch .admin-module-icon{background:#f28b32!important;color:#171717!important}
-#adminAutomationPane{padding-bottom:28px!important}
-.automation-hero{margin:0 0 20px;padding:23px 18px;border:1px solid #70431f;border-radius:20px;background:radial-gradient(circle at 90% 0,#55351f 0,transparent 46%),linear-gradient(135deg,#211b17,#141719);overflow:hidden}
-.automation-kicker{display:flex;align-items:center;gap:8px;color:#ffb16e;font-size:9px;font-weight:850;letter-spacing:1.6px}
-.automation-live-dot,.automation-console-head i{width:7px;height:7px;border-radius:50%;background:#55d69a;box-shadow:0 0 12px #55d69a;display:inline-block;animation:automationPulse 1.5s infinite}
-.automation-demo{margin-left:auto;border:1px solid #a56a3b;border-radius:20px;padding:4px 7px;color:#d9a678;font-size:8px}
-.automation-hero h2{font-size:25px;color:#fff;margin:15px 0 5px}.automation-hero p{font-size:12px;color:#b8b4b0;margin:0;line-height:1.6}
-.automation-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
-.automation-run{border:0;border-radius:11px;background:#f28b32;color:#171717;padding:11px 15px;font-size:11px;font-weight:850}
-#automationRunState{font-size:10px;color:#c5b8ac}
-.automation-flow-label{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.automation-flow-label strong{font-size:13px;color:#f4f4f4}.automation-flow-label span{font-size:8px;letter-spacing:1.2px;color:#8c969f}
-.automation-flow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
-.automation-agent{flex:0 0 190px;scroll-snap-align:start;position:relative;border:1px solid #353a3f;border-radius:16px;padding:13px;background:linear-gradient(150deg,#222629,#171a1d);transition:border-color .3s,transform .3s,box-shadow .3s}
-.automation-agent.active{border-color:#f28b32;transform:translateY(-4px);box-shadow:0 0 0 1px #f28b3240,0 12px 25px #f28b3218}
-.automation-agent.done{border-color:#397c5b}
-.agent-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.agent-symbol{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#3a2a1e;color:#ffb16e;font-size:19px}
-.agent-state{font-size:8px;letter-spacing:1px;color:#8f9aa3;font-weight:850}.automation-agent.active .agent-state{color:#ffb16e}.automation-agent.done .agent-state{color:#63d49a}
-.automation-agent>strong{display:block;color:#f5f5f5;font-size:13px}.automation-agent>small{display:block;color:#f2a15b;font-size:9px;margin-top:4px}.automation-agent>p{font-size:10px;line-height:1.55;color:#aab1b7;min-height:48px;margin:11px 0}
-.agent-meter{height:3px;border-radius:5px;background:#33393e;overflow:hidden}.agent-meter i{display:block;width:0;height:100%;background:#f28b32}.automation-agent.active .agent-meter i{width:100%;transition:width 1.2s linear}.automation-agent.done .agent-meter i{width:100%;background:#55c98e}
-.automation-connector{flex:0 0 55px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;color:#8e969d;font-size:8px}.automation-connector i{width:100%;height:2px;background:linear-gradient(90deg,#714322,#f28b32,#714322);position:relative;overflow:hidden}.automation-connector i:after{content:"";position:absolute;top:0;left:-40%;width:35%;height:100%;background:#ffc18b;box-shadow:0 0 8px #f28b32;animation:automationFlow 1.4s linear infinite}
-.automation-bottom-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:7px}
-.automation-console,.automation-status-card{border:1px solid #343a40;border-radius:16px;background:#1a1e21;padding:14px}
-.automation-console-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid #30363b}.automation-console-head strong,.automation-status-card>strong{font-size:12px;color:#f3f4f5}.automation-console-head span{font-size:8px;color:#7f8a92;display:flex;align-items:center;gap:6px}
-#automationLog{min-height:66px}.automation-log-row{display:flex;gap:11px;padding:10px 0 0;font-size:10px;line-height:1.5;color:#b5bdc3}.automation-log-row b{color:#f2a15b;font-size:9px;white-space:nowrap}
-.automation-status-icon{font-size:22px;color:#f28b32;display:block;margin-bottom:8px}.automation-status-card>div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #30363b;padding:10px 0 0;margin-top:10px;font-size:10px;color:#a8b0b7}.automation-status-card>div b{color:#f2f3f4}
-.automation-disclaimer{font-size:9px;color:#818b93;line-height:1.6;margin:13px 2px 0}
-@keyframes automationPulse{50%{opacity:.4;box-shadow:0 0 3px #55d69a}}@keyframes automationFlow{to{left:110%}}
-@media(min-width:700px){.automation-bottom-grid{grid-template-columns:1.5fr 1fr}.automation-flow{overflow:visible;flex-wrap:wrap}.automation-agent{flex:1 1 160px}.automation-connector{flex:0 0 35px}}
-@media(prefers-reduced-motion:reduce){.automation-live-dot,.automation-connector i:after{animation:none}.automation-agent{transition:none}}
+/* AI Automation — orbital liquid data network */
+#adminAutomationPane{padding:0 0 24px!important;background:radial-gradient(ellipse at 50% 43%,#1b2025 0,#111416 48%,#0d0f11 100%);min-height:calc(100vh - 74px);overflow:hidden}
+#adminAutomationPane>.admin-module-header{position:relative;z-index:5;background:transparent!important;border:0!important}
+.automation-space{position:relative;min-height:690px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 47%,rgba(242,139,50,.10),transparent 48%),radial-gradient(circle at 12% 20%,rgba(71,105,140,.09),transparent 28%)}
+.automation-space:before,.automation-space:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.automation-space:before{opacity:.25;background-image:radial-gradient(#a9b4bd 1px,transparent 1px);background-size:37px 37px;mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.automation-space:after{background:linear-gradient(180deg,#101315 0,transparent 17%,transparent 83%,#101315 100%)}
+.automation-space-head{position:relative;text-align:center;padding:14px 12px 0;z-index:3}
+.automation-space-head .live{font-size:9px;letter-spacing:2px;color:#f4a15b;font-weight:850}
+.automation-space-head .live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#55d69a;box-shadow:0 0 12px #55d69a;margin-right:7px;vertical-align:1px}
+.automation-space-head h2{font-size:clamp(20px,4vw,29px);color:#f5f5f5;margin:9px 0 4px;letter-spacing:-.6px}
+.automation-space-head p{font-size:11px;color:#929ba3;margin:0}
+.automation-stage{height:490px;max-width:820px;margin:0 auto;position:relative}
+.automation-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.automation-wires path{fill:none;stroke:rgba(242,139,50,.22);stroke-width:1.5;stroke-linecap:round}
+.automation-wires .wire-glow{stroke:#f28b32;stroke-width:2;stroke-dasharray:2 18;stroke-linecap:round;filter:drop-shadow(0 0 5px #f28b32);animation:liquidDash 2.5s linear infinite}
+.automation-wires .wire-blue{stroke:#6b9dc7;stroke-width:1.5;stroke-dasharray:2 22;filter:drop-shadow(0 0 5px #6b9dc7);animation:liquidDash 3.4s linear infinite}
+.automation-node{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;width:116px;text-align:center;transform:translate(-50%,-50%);cursor:default}
+.automation-orb{width:65px;height:65px;border-radius:50%;display:grid;place-items:center;position:relative;color:#ffb16e;background:radial-gradient(circle at 32% 25%,#3c3026,#171b1e 68%);border:1px solid #76502f;box-shadow:0 0 0 7px rgba(242,139,50,.035),0 0 25px rgba(242,139,50,.10),inset 0 0 18px rgba(242,139,50,.12);transition:.35s}
+.automation-orb svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.automation-orb:before{content:"";position:absolute;inset:-7px;border:1px solid rgba(242,139,50,.18);border-radius:50%;animation:orbRing 4s ease-out infinite}
+.automation-orb:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;right:0;top:7px;background:#65727b;border:2px solid #111416}
+.automation-node strong{font-size:11px;color:#f2f3f4;font-weight:800;white-space:nowrap}
+.automation-node small{font-size:8px;color:#89939c;white-space:nowrap}
+.automation-node.active .automation-orb{color:#fff1e4;background:radial-gradient(circle at 30% 20%,#ffb36f,#a84f16 65%,#43230f);border-color:#ffbd7d;box-shadow:0 0 0 10px #f28b3212,0 0 42px #f28b32a6,inset 0 0 15px #fff5}
+.automation-node.active .automation-orb:after{background:#55d69a;box-shadow:0 0 12px #55d69a}
+.automation-node.done .automation-orb{border-color:#4b9a71;color:#75e0a7;box-shadow:0 0 24px #45c78335}
+.automation-node.done .automation-orb:after{background:#55d69a}
+.automation-node.center{left:50%;top:48%;width:140px}
+.automation-node.center .automation-orb{width:94px;height:94px;border:1.5px solid #e28a42;box-shadow:0 0 0 12px #f28b3209,0 0 55px #f28b3245,inset 0 0 30px #f28b321b}
+.automation-node.center .automation-orb svg{width:42px;height:42px}
+.automation-node.top{left:50%;top:12%}.automation-node.left{left:17%;top:47%}.automation-node.right{left:83%;top:47%}.automation-node.bottom-left{left:29%;top:83%}.automation-node.bottom-right{left:71%;top:83%}
+.automation-packet{position:absolute;z-index:1;width:8px;height:8px;border-radius:50%;background:#ffd2a7;box-shadow:0 0 8px 3px #f28b32,0 0 20px #f28b32;pointer-events:none;offset-rotate:0deg;animation:packetTravel 3s linear infinite}
+.automation-packet.p2{animation-delay:-1s;background:#b4d9ff;box-shadow:0 0 8px 3px #579edb,0 0 20px #579edb;animation-duration:3.8s}
+.automation-packet.p3{animation-delay:-2s;animation-duration:4.3s}
+.automation-flow-status{position:absolute;left:50%;top:66%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#9ba5ad;font-size:9px;white-space:nowrap;letter-spacing:.5px}
+.automation-flow-status i{width:5px;height:5px;border-radius:50%;background:#55d69a;box-shadow:0 0 9px #55d69a}
+.automation-bottom{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;padding:0 14px 15px}
+.automation-run{border:1px solid #f5a45e;border-radius:24px;background:linear-gradient(110deg,#f28b32,#ffb36e);color:#171717;padding:11px 19px;font-size:10px;font-weight:900;box-shadow:0 0 25px #f28b3233}
+#automationRunState{font-size:10px;color:#aeb7bf}
+.automation-live-caption{position:relative;z-index:3;text-align:center;color:#727d86;font-size:9px;padding:0 18px 18px}
+.automation-live-caption b{color:#d49a68;font-weight:650}
+@keyframes liquidDash{to{stroke-dashoffset:-80}}
+@keyframes orbRing{0%{transform:scale(.9);opacity:.65}100%{transform:scale(1.3);opacity:0}}
+@keyframes packetTravel{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media(max-width:560px){.automation-stage{height:455px}.automation-node{width:92px}.automation-orb{width:55px;height:55px}.automation-node strong{font-size:10px}.automation-node small{font-size:7px}.automation-node.left{left:14%}.automation-node.right{left:86%}.automation-node.bottom-left{left:27%;top:82%}.automation-node.bottom-right{left:73%;top:82%}.automation-node.center .automation-orb{width:82px;height:82px}.automation-flow-status{top:66%}}
+@media(max-width:380px){.automation-stage{height:420px}.automation-node.left{left:12%}.automation-node.right{left:88%}.automation-node.bottom-left{left:25%}.automation-node.bottom-right{left:75%}}
+@media(prefers-reduced-motion:reduce){.automation-orb:before,.automation-wires .wire-glow,.automation-wires .wire-blue,.automation-packet{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -713,21 +730,26 @@ body.auth-check .app{visibility:hidden}
 </div>
  <button type="button" class="admin-module-card ai-automation-launch" onclick="adminTab('automation')" data-admin-tab="automation"><span class="admin-module-icon">✦</span><strong>AI Automation</strong><small>AI agents · Design · Coding · Quality checks</small><i>Open workspace →</i></button>
  <div id="adminAutomationPane" class="admin-pane" hidden>
- <div class="automation-hero"><div class="automation-kicker"><span class="automation-live-dot"></span> AI WORKSPACE <span class="automation-demo">VISUAL DEMO</span></div><h2>AI Automation</h2><p>Multiple specialist agents working together in one connected workflow.</p><div class="automation-actions"><button type="button" class="automation-run" onclick="runAutomationShowcase()">▶ Run workflow</button><span id="automationRunState">Ready to demonstrate</span></div></div>
- <div class="automation-flow-label"><strong>Agent workflow</strong><span>ORCHESTRATED PIPELINE</span></div>
- <div class="automation-flow" id="automationFlow">
-  <article class="automation-agent orchestrator" data-agent="chatgpt"><div class="agent-head"><span class="agent-symbol">✦</span><span class="agent-state">READY</span></div><strong>ChatGPT</strong><small>AI Orchestrator</small><p>Understands the task and coordinates specialist agents.</p><div class="agent-meter"><i></i></div></article>
-  <div class="automation-connector"><i></i><span>task brief</span></div>
-  <article class="automation-agent" data-agent="design"><div class="agent-head"><span class="agent-symbol">◈</span><span class="agent-state">READY</span></div><strong>Design Agent</strong><small>UI / UX Designer</small><p>Plans layouts, visual hierarchy and user experience.</p><div class="agent-meter"><i></i></div></article>
-  <div class="automation-connector"><i></i><span>design spec</span></div>
-  <article class="automation-agent" data-agent="coding"><div class="agent-head"><span class="agent-symbol">⌘</span><span class="agent-state">READY</span></div><strong>Coding Agent</strong><small>Developer</small><p>Builds components and connects application logic.</p><div class="agent-meter"><i></i></div></article>
-  <div class="automation-connector"><i></i><span>build output</span></div>
-  <article class="automation-agent" data-agent="qa"><div class="agent-head"><span class="agent-symbol">✓</span><span class="agent-state">READY</span></div><strong>Quality Agent</strong><small>QA / Tester</small><p>Checks usability, errors, responsive UI and regressions.</p><div class="agent-meter"><i></i></div></article>
-  <div class="automation-connector"><i></i><span>verified result</span></div>
-  <article class="automation-agent database" data-agent="supabase"><div class="agent-head"><span class="agent-symbol">▤</span><span class="agent-state">READY</span></div><strong>Supabase</strong><small>Database & Backend</small><p>Stores project data and supports secure backend workflows.</p><div class="agent-meter"><i></i></div></article>
+ <div class="automation-space">
+  <div class="automation-space-head"><div class="live"><i></i> AUTONOMOUS AGENT NETWORK</div><h2>AI Automation</h2><p>One connected intelligence. Multiple specialist agents. Continuous data flow.</p></div>
+  <div class="automation-stage" id="automationStage">
+   <svg class="automation-wires" viewBox="0 0 800 490" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="automationWire" x1="0" x2="1"><stop stop-color="#6b9dc7" stop-opacity=".25"/><stop offset=".5" stop-color="#f28b32"/><stop offset="1" stop-color="#6b9dc7" stop-opacity=".25"/></linearGradient></defs>
+    <path d="M400 58 C400 125 400 145 400 235"/><path d="M136 230 C220 230 275 235 400 235"/><path d="M664 230 C580 230 525 235 400 235"/><path d="M232 405 C285 345 320 300 400 235"/><path d="M568 405 C515 345 480 300 400 235"/>
+    <path class="wire-glow" d="M400 58 C400 125 400 145 400 235"/><path class="wire-blue" d="M136 230 C220 230 275 235 400 235"/><path class="wire-glow" d="M664 230 C580 230 525 235 400 235"/><path class="wire-blue" d="M232 405 C285 345 320 300 400 235"/><path class="wire-glow" d="M568 405 C515 345 480 300 400 235"/>
+   </svg>
+   <div class="automation-node center" data-agent="chatgpt"><div class="automation-orb"><svg viewBox="0 0 24 24"><path d="M12 3.2a4 4 0 0 0-3.9 3.1 4 4 0 0 0-3.2 6.5 4 4 0 0 0 2.1 6.2 4 4 0 0 0 6.9 1.1 4 4 0 0 0 6.3-3.5 4 4 0 0 0 1-6.8 4 4 0 0 0-4.2-5.4A4 4 0 0 0 12 3.2Z"/><path d="m8.2 7.1 7.7 4.4m-8.5 4.2 8.7-5m-4.1 7.8V6.8"/></svg></div><strong>ChatGPT Core</strong><small>AI Orchestrator</small></div>
+   <div class="automation-node top" data-agent="design"><div class="automation-orb"><svg viewBox="0 0 24 24"><path d="m12 3 8.5 5v8L12 21l-8.5-5V8L12 3Z"/><path d="m3.8 8.2 8.2 4.7 8.2-4.7M12 13v8"/></svg></div><strong>Design Agent</strong><small>UI / UX intelligence</small></div>
+   <div class="automation-node left" data-agent="coding"><div class="automation-orb"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14"/></svg></div><strong>Coding Agent</strong><small>Build & integrate</small></div>
+   <div class="automation-node right" data-agent="qa"><div class="automation-orb"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div><strong>Quality Agent</strong><small>Test & verify</small></div>
+   <div class="automation-node bottom-left" data-agent="supabase"><div class="automation-orb"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13h7l-.5 9L20 10h-7l.5-8Z"/></svg></div><strong>Supabase</strong><small>Database & backend</small></div>
+   <div class="automation-node bottom-right" data-agent="data"><div class="automation-orb"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></div><strong>Live Data</strong><small>Sync & transfer</small></div>
+   <div class="automation-packet" style="offset-path:path('M400 58 C400 125 400 145 400 235')"></div><div class="automation-packet p2" style="offset-path:path('M136 230 C220 230 275 235 400 235')"></div><div class="automation-packet p3" style="offset-path:path('M568 405 C515 345 480 300 400 235')"></div>
+   <div class="automation-flow-status"><i></i><span id="automationFlowMessage">Network idle · waiting for workflow signal</span></div>
+  </div>
+  <div class="automation-bottom"><button type="button" class="automation-run" onclick="runAutomationShowcase()">▶ &nbsp; Initiate data flow</button><span id="automationRunState">Network standing by</span></div>
+  <div class="automation-live-caption">Animated network concept · <b>visual simulation only</b>, not a live connection to external agents or services.</div>
  </div>
- <div class="automation-bottom-grid"><div class="automation-console"><div class="automation-console-head"><strong>Activity stream</strong><span><i></i> SIMULATED</span></div><div id="automationLog"><div class="automation-log-row"><b>00:00</b><span>Workspace initialized. Ready for workflow preview.</span></div></div></div><div class="automation-status-card"><span class="automation-status-icon">◎</span><strong>Agent network</strong><div><span>Connected concepts</span><b>5 agents</b></div><div><span>Workflow mode</span><b>Sequential</b></div><div><span>Execution</span><b>Demo only</b></div></div></div>
- <p class="automation-disclaimer">This is an animated showcase only. It does not send tasks to ChatGPT, modify code, run tests or write to Supabase.</p>
 </div>
 <div id="adminUsersPane" class="admin-pane">
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
@@ -837,8 +859,8 @@ let adminMyRole='user',adminMyPermissions={};
 
 
 let automationDemoTimer=null;
-function resetAutomationShowcase(){if(automationDemoTimer){clearInterval(automationDemoTimer);automationDemoTimer=null;}document.querySelectorAll('#automationFlow .automation-agent').forEach(a=>{a.classList.remove('active','done');a.querySelector('.agent-state').textContent='READY';a.querySelector('.agent-meter i').style.width='0';});$('automationRunState').textContent='Ready to demonstrate';$('automationLog').innerHTML='<div class="automation-log-row"><b>00:00</b><span>Workspace initialized. Ready for workflow preview.</span></div>';}
-function runAutomationShowcase(){resetAutomationShowcase();const agents=[...document.querySelectorAll('#automationFlow .automation-agent')];const log=$('automationLog');const state=$('automationRunState');const messages=['ChatGPT received the task brief and is coordinating the workflow.','Design Agent is preparing the UI layout and interaction plan.','Coding Agent is assembling the front-end implementation concept.','Quality Agent is reviewing responsive behavior and possible regressions.','Supabase is shown as the data and backend layer in this workflow.'];let step=0;state.textContent='Workflow running…';automationDemoTimer=setInterval(()=>{agents.forEach((a,i)=>{a.classList.toggle('active',i===step);if(i<step){a.classList.add('done');a.querySelector('.agent-state').textContent='DONE';}else if(i===step)a.querySelector('.agent-state').textContent='WORKING';});const t='00:'+String((step+1)*3).padStart(2,'0');const row=document.createElement('div');row.className='automation-log-row';const b=document.createElement('b');b.textContent=t;const span=document.createElement('span');span.textContent=messages[step];row.append(b,span);log.appendChild(row);if(log.children.length>6)log.firstElementChild.remove();step++;if(step>=agents.length){clearInterval(automationDemoTimer);automationDemoTimer=null;agents.forEach(a=>{a.classList.remove('active');a.classList.add('done');a.querySelector('.agent-state').textContent='DONE';});state.textContent='Demo workflow complete';const done=document.createElement('div');done.className='automation-log-row';const b2=document.createElement('b');b2.textContent='00:18';const sp=document.createElement('span');sp.textContent='Showcase complete. No live services or project files were changed.';done.append(b2,sp);log.appendChild(done);}} ,1250);}
+function resetAutomationShowcase(){if(automationDemoTimer){clearInterval(automationDemoTimer);automationDemoTimer=null;}document.querySelectorAll('#automationStage .automation-node').forEach(a=>a.classList.remove('active','done'));$('automationRunState').textContent='Network standing by';$('automationFlowMessage').textContent='Network idle · waiting for workflow signal';}
+function runAutomationShowcase(){resetAutomationShowcase();const order=['chatgpt','design','coding','qa','supabase','data'];const labels=['ChatGPT Core is receiving and routing the task signal.','Design Agent is sending the visual blueprint through the network.','Coding Agent is processing the build and integration stream.','Quality Agent is validating the output and returning its signal.','Supabase is representing the backend and database exchange.','Live Data is synchronizing the final result across the network.'];const nodes=order.map(id=>document.querySelector('#automationStage [data-agent="'+id+'"]'));let step=0;$('automationRunState').textContent='Data moving through network…';automationDemoTimer=setInterval(()=>{nodes.forEach((n,i)=>{n.classList.toggle('active',i===step);if(i<step)n.classList.add('done');});$('automationFlowMessage').textContent=labels[step];step++;if(step>=order.length){clearInterval(automationDemoTimer);automationDemoTimer=null;nodes.forEach(n=>{n.classList.remove('active');n.classList.add('done');});$('automationRunState').textContent='Flow cycle completed';$('automationFlowMessage').textContent='All nodes synchronized · visual simulation complete';}},1150);}
 
 function adminTab(tab){
  const paneIds={users:'adminUsersPane',rfi:'adminRfiPane',dpr:'adminDprPane',drawings:'adminDrawingsPane',activity:'adminActivityPane',slider:'adminSliderPane',contact:'adminContactPane',about:'adminAboutPane',automation:'adminAutomationPane'};
