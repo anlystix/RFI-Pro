@@ -560,6 +560,38 @@ body.auth-check .app{visibility:hidden}
 /* Remove redundant module descriptions between the fixed admin header and controls. */
 .admin-pane-toolbar{display:flex;justify-content:flex-end;align-items:center;padding:10px 15px 0;margin:0}
 .admin-pane-toolbar .admin-action{margin:0}
+
+/* AI Automation visual showcase */
+.ai-automation-launch{border-color:#a75e2b!important;background:radial-gradient(circle at 90% 0,#633817 0,transparent 48%),linear-gradient(145deg,#25201c,#17191b)!important}
+.ai-automation-launch .admin-module-icon{background:#f28b32!important;color:#171717!important}
+#adminAutomationPane{padding-bottom:28px!important}
+.automation-hero{margin:0 0 20px;padding:23px 18px;border:1px solid #70431f;border-radius:20px;background:radial-gradient(circle at 90% 0,#55351f 0,transparent 46%),linear-gradient(135deg,#211b17,#141719);overflow:hidden}
+.automation-kicker{display:flex;align-items:center;gap:8px;color:#ffb16e;font-size:9px;font-weight:850;letter-spacing:1.6px}
+.automation-live-dot,.automation-console-head i{width:7px;height:7px;border-radius:50%;background:#55d69a;box-shadow:0 0 12px #55d69a;display:inline-block;animation:automationPulse 1.5s infinite}
+.automation-demo{margin-left:auto;border:1px solid #a56a3b;border-radius:20px;padding:4px 7px;color:#d9a678;font-size:8px}
+.automation-hero h2{font-size:25px;color:#fff;margin:15px 0 5px}.automation-hero p{font-size:12px;color:#b8b4b0;margin:0;line-height:1.6}
+.automation-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.automation-run{border:0;border-radius:11px;background:#f28b32;color:#171717;padding:11px 15px;font-size:11px;font-weight:850}
+#automationRunState{font-size:10px;color:#c5b8ac}
+.automation-flow-label{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.automation-flow-label strong{font-size:13px;color:#f4f4f4}.automation-flow-label span{font-size:8px;letter-spacing:1.2px;color:#8c969f}
+.automation-flow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.automation-agent{flex:0 0 190px;scroll-snap-align:start;position:relative;border:1px solid #353a3f;border-radius:16px;padding:13px;background:linear-gradient(150deg,#222629,#171a1d);transition:border-color .3s,transform .3s,box-shadow .3s}
+.automation-agent.active{border-color:#f28b32;transform:translateY(-4px);box-shadow:0 0 0 1px #f28b3240,0 12px 25px #f28b3218}
+.automation-agent.done{border-color:#397c5b}
+.agent-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.agent-symbol{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#3a2a1e;color:#ffb16e;font-size:19px}
+.agent-state{font-size:8px;letter-spacing:1px;color:#8f9aa3;font-weight:850}.automation-agent.active .agent-state{color:#ffb16e}.automation-agent.done .agent-state{color:#63d49a}
+.automation-agent>strong{display:block;color:#f5f5f5;font-size:13px}.automation-agent>small{display:block;color:#f2a15b;font-size:9px;margin-top:4px}.automation-agent>p{font-size:10px;line-height:1.55;color:#aab1b7;min-height:48px;margin:11px 0}
+.agent-meter{height:3px;border-radius:5px;background:#33393e;overflow:hidden}.agent-meter i{display:block;width:0;height:100%;background:#f28b32}.automation-agent.active .agent-meter i{width:100%;transition:width 1.2s linear}.automation-agent.done .agent-meter i{width:100%;background:#55c98e}
+.automation-connector{flex:0 0 55px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;color:#8e969d;font-size:8px}.automation-connector i{width:100%;height:2px;background:linear-gradient(90deg,#714322,#f28b32,#714322);position:relative;overflow:hidden}.automation-connector i:after{content:"";position:absolute;top:0;left:-40%;width:35%;height:100%;background:#ffc18b;box-shadow:0 0 8px #f28b32;animation:automationFlow 1.4s linear infinite}
+.automation-bottom-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:7px}
+.automation-console,.automation-status-card{border:1px solid #343a40;border-radius:16px;background:#1a1e21;padding:14px}
+.automation-console-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid #30363b}.automation-console-head strong,.automation-status-card>strong{font-size:12px;color:#f3f4f5}.automation-console-head span{font-size:8px;color:#7f8a92;display:flex;align-items:center;gap:6px}
+#automationLog{min-height:66px}.automation-log-row{display:flex;gap:11px;padding:10px 0 0;font-size:10px;line-height:1.5;color:#b5bdc3}.automation-log-row b{color:#f2a15b;font-size:9px;white-space:nowrap}
+.automation-status-icon{font-size:22px;color:#f28b32;display:block;margin-bottom:8px}.automation-status-card>div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #30363b;padding:10px 0 0;margin-top:10px;font-size:10px;color:#a8b0b7}.automation-status-card>div b{color:#f2f3f4}
+.automation-disclaimer{font-size:9px;color:#818b93;line-height:1.6;margin:13px 2px 0}
+@keyframes automationPulse{50%{opacity:.4;box-shadow:0 0 3px #55d69a}}@keyframes automationFlow{to{left:110%}}
+@media(min-width:700px){.automation-bottom-grid{grid-template-columns:1.5fr 1fr}.automation-flow{overflow:visible;flex-wrap:wrap}.automation-agent{flex:1 1 160px}.automation-connector{flex:0 0 35px}}
+@media(prefers-reduced-motion:reduce){.automation-live-dot,.automation-connector i:after{animation:none}.automation-agent{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script></head>
 <body class="auth-check">
@@ -679,7 +711,25 @@ body.auth-check .app{visibility:hidden}
  <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('contact')" data-admin-tab="contact"><span class="admin-module-icon contact">♧</span><strong>Contacts</strong><small>Edit staff contact cards and details</small><i>Open section →</i></button>
  <button type="button" class="admin-module-card" data-admin-tab="$1" onclick="adminTab('about')" data-admin-tab="about"><span class="admin-module-icon about">ⓘ</span><strong>About</strong><small>Update project and company information</small><i>Open section →</i></button>
 </div>
- <div id="adminUsersPane" class="admin-pane">
+ <button type="button" class="admin-module-card ai-automation-launch" onclick="adminTab('automation')" data-admin-tab="automation"><span class="admin-module-icon">✦</span><strong>AI Automation</strong><small>AI agents · Design · Coding · Quality checks</small><i>Open workspace →</i></button>
+ <div id="adminAutomationPane" class="admin-pane" hidden>
+ <div class="automation-hero"><div class="automation-kicker"><span class="automation-live-dot"></span> AI WORKSPACE <span class="automation-demo">VISUAL DEMO</span></div><h2>AI Automation</h2><p>Multiple specialist agents working together in one connected workflow.</p><div class="automation-actions"><button type="button" class="automation-run" onclick="runAutomationShowcase()">▶ Run workflow</button><span id="automationRunState">Ready to demonstrate</span></div></div>
+ <div class="automation-flow-label"><strong>Agent workflow</strong><span>ORCHESTRATED PIPELINE</span></div>
+ <div class="automation-flow" id="automationFlow">
+  <article class="automation-agent orchestrator" data-agent="chatgpt"><div class="agent-head"><span class="agent-symbol">✦</span><span class="agent-state">READY</span></div><strong>ChatGPT</strong><small>AI Orchestrator</small><p>Understands the task and coordinates specialist agents.</p><div class="agent-meter"><i></i></div></article>
+  <div class="automation-connector"><i></i><span>task brief</span></div>
+  <article class="automation-agent" data-agent="design"><div class="agent-head"><span class="agent-symbol">◈</span><span class="agent-state">READY</span></div><strong>Design Agent</strong><small>UI / UX Designer</small><p>Plans layouts, visual hierarchy and user experience.</p><div class="agent-meter"><i></i></div></article>
+  <div class="automation-connector"><i></i><span>design spec</span></div>
+  <article class="automation-agent" data-agent="coding"><div class="agent-head"><span class="agent-symbol">⌘</span><span class="agent-state">READY</span></div><strong>Coding Agent</strong><small>Developer</small><p>Builds components and connects application logic.</p><div class="agent-meter"><i></i></div></article>
+  <div class="automation-connector"><i></i><span>build output</span></div>
+  <article class="automation-agent" data-agent="qa"><div class="agent-head"><span class="agent-symbol">✓</span><span class="agent-state">READY</span></div><strong>Quality Agent</strong><small>QA / Tester</small><p>Checks usability, errors, responsive UI and regressions.</p><div class="agent-meter"><i></i></div></article>
+  <div class="automation-connector"><i></i><span>verified result</span></div>
+  <article class="automation-agent database" data-agent="supabase"><div class="agent-head"><span class="agent-symbol">▤</span><span class="agent-state">READY</span></div><strong>Supabase</strong><small>Database & Backend</small><p>Stores project data and supports secure backend workflows.</p><div class="agent-meter"><i></i></div></article>
+ </div>
+ <div class="automation-bottom-grid"><div class="automation-console"><div class="automation-console-head"><strong>Activity stream</strong><span><i></i> SIMULATED</span></div><div id="automationLog"><div class="automation-log-row"><b>00:00</b><span>Workspace initialized. Ready for workflow preview.</span></div></div></div><div class="automation-status-card"><span class="automation-status-icon">◎</span><strong>Agent network</strong><div><span>Connected concepts</span><b>5 agents</b></div><div><span>Workflow mode</span><b>Sequential</b></div><div><span>Execution</span><b>Demo only</b></div></div></div>
+ <p class="automation-disclaimer">This is an animated showcase only. It does not send tasks to ChatGPT, modify code, run tests or write to Supabase.</p>
+</div>
+<div id="adminUsersPane" class="admin-pane">
   <details class="admin-tool"><summary><span class="admin-tool-symbol">＋</span><span><b>Create new user</b><small>Add one site team account</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><div class="admin-input-grid"><input id="newUserName" placeholder="Full name"><input id="newUserPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><input id="newUserPassword" type="password" placeholder="Password (8+)"></div><button class="admin-action" onclick="adminCreateUser()">Create account</button></div></details>
   <details class="admin-tool"><summary><span class="admin-tool-symbol">⇧</span><span><b>Bulk create users</b><small>Create multiple accounts using JSON</small></span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body"><p class="admin-muted">JSON format: name, phone, password.</p><textarea id="bulkUsersJson" placeholder='[{"name":"Site Engineer","phone":"9876543210","password":"TempPass123"}]'></textarea><button class="admin-action" onclick="adminBulkCreate()">Create bulk accounts</button></div></details>
   <details class="admin-tool admin-all-users"><summary><span class="admin-tool-symbol">♙</span><span><b>All users</b><small>View accounts, status and feature permissions</small></span><span class="admin-count" id="adminUserCount">Accounts</span><span class="admin-chevron">⌄</span></summary><div class="admin-tool-body">  <div class="admin-card admin-directory"><div class="admin-directory-head"><div><h3>All users</h3><p>Account status and feature permissions</p></div><span class="admin-live-dot">LIVE</span></div><input id="adminUserSearch" placeholder="⌕  Search by name or mobile number" oninput="filterAdminUsers()"><div id="adminUsersList">Loading...</div></div></div></details>
@@ -785,18 +835,24 @@ let adminUsersCache=[];
 async function adminCall(name,args={}){const token=localStorage.getItem(RFI_SESSION_KEY);if(!token)throw new Error('Please login again.');return await rfiRpc(name,{p_token_hash:await hashRfiToken(token),...args});}
 let adminMyRole='user',adminMyPermissions={};
 
+
+let automationDemoTimer=null;
+function resetAutomationShowcase(){if(automationDemoTimer){clearInterval(automationDemoTimer);automationDemoTimer=null;}document.querySelectorAll('#automationFlow .automation-agent').forEach(a=>{a.classList.remove('active','done');a.querySelector('.agent-state').textContent='READY';a.querySelector('.agent-meter i').style.width='0';});$('automationRunState').textContent='Ready to demonstrate';$('automationLog').innerHTML='<div class="automation-log-row"><b>00:00</b><span>Workspace initialized. Ready for workflow preview.</span></div>';}
+function runAutomationShowcase(){resetAutomationShowcase();const agents=[...document.querySelectorAll('#automationFlow .automation-agent')];const log=$('automationLog');const state=$('automationRunState');const messages=['ChatGPT received the task brief and is coordinating the workflow.','Design Agent is preparing the UI layout and interaction plan.','Coding Agent is assembling the front-end implementation concept.','Quality Agent is reviewing responsive behavior and possible regressions.','Supabase is shown as the data and backend layer in this workflow.'];let step=0;state.textContent='Workflow running…';automationDemoTimer=setInterval(()=>{agents.forEach((a,i)=>{a.classList.toggle('active',i===step);if(i<step){a.classList.add('done');a.querySelector('.agent-state').textContent='DONE';}else if(i===step)a.querySelector('.agent-state').textContent='WORKING';});const t='00:'+String((step+1)*3).padStart(2,'0');const row=document.createElement('div');row.className='automation-log-row';const b=document.createElement('b');b.textContent=t;const span=document.createElement('span');span.textContent=messages[step];row.append(b,span);log.appendChild(row);if(log.children.length>6)log.firstElementChild.remove();step++;if(step>=agents.length){clearInterval(automationDemoTimer);automationDemoTimer=null;agents.forEach(a=>{a.classList.remove('active');a.classList.add('done');a.querySelector('.agent-state').textContent='DONE';});state.textContent='Demo workflow complete';const done=document.createElement('div');done.className='automation-log-row';const b2=document.createElement('b');b2.textContent='00:18';const sp=document.createElement('span');sp.textContent='Showcase complete. No live services or project files were changed.';done.append(b2,sp);log.appendChild(done);}} ,1250);}
+
 function adminTab(tab){
- const paneIds={users:'adminUsersPane',rfi:'adminRfiPane',dpr:'adminDprPane',drawings:'adminDrawingsPane',activity:'adminActivityPane',slider:'adminSliderPane',contact:'adminContactPane',about:'adminAboutPane'};
+ const paneIds={users:'adminUsersPane',rfi:'adminRfiPane',dpr:'adminDprPane',drawings:'adminDrawingsPane',activity:'adminActivityPane',slider:'adminSliderPane',contact:'adminContactPane',about:'adminAboutPane',automation:'adminAutomationPane'};
  const siteTab=['about','contact','slider'].includes(tab),home=tab==='home';
  if(!home&&adminMyRole==='limited_admin'&&!(adminMyPermissions[tab]||siteTab&&adminMyPermissions.site)){toast('You do not have access to this section.');return false;}
  $('admin').classList.remove('user-detail-mode');
  const title=document.querySelector('#admin .admin-topbar strong');
- if(title)title.textContent=home?'Control panel':({users:'User Management',rfi:'RFI Management',dpr:'DPR',drawings:'Drawings',activity:'Activity Log',slider:'Home Slider',contact:'Staff Contacts',about:'About Page'}[tab]||'Control panel');
+ if(title)title.textContent=home?'Control panel':({users:'User Management',rfi:'RFI Management',dpr:'DPR',drawings:'Drawings',activity:'Activity Log',slider:'Home Slider',contact:'Staff Contacts',about:'About Page',automation:'AI Automation'}[tab]||'Control panel');
  $('adminModuleCards').hidden=!home;
  Object.values(paneIds).forEach(id=>{const el=$(id);if(el){const active=!home&&id===paneIds[tab];el.hidden=!active;el.classList.toggle('admin-fullscreen-pane',active);}});
  $('admin').classList.toggle('admin-module-open',!home);
  ['adminUserDetailPane','adminUserActivityPane'].forEach(id=>{if($(id))$(id).hidden=true;});
- if(!home){const el=$(paneIds[tab]);if(!el){toast('This admin section is not available.');return false;}let header=el.querySelector(':scope > .admin-module-header');if(!header){header=document.createElement('div');header.className='admin-module-header';const back=document.createElement('button');back.type='button';back.setAttribute('aria-label','Back to admin cards');back.textContent='←';back.onclick=()=>adminTab('home');const heading=document.createElement('strong');header.append(back,heading);el.insertBefore(header,el.firstChild);}header.querySelector('strong').textContent=({users:'Users',rfi:'RFI',dpr:'DPR',drawings:'Drawings',activity:'Activity',slider:'Home Slider',contact:'Contacts',about:'About'}[tab]||'Admin');}
+ if(!home){const el=$(paneIds[tab]);if(!el){toast('This admin section is not available.');return false;}let header=el.querySelector(':scope > .admin-module-header');if(!header){header=document.createElement('div');header.className='admin-module-header';const back=document.createElement('button');back.type='button';back.setAttribute('aria-label','Back to admin cards');back.textContent='←';back.onclick=()=>adminTab('home');const heading=document.createElement('strong');header.append(back,heading);el.insertBefore(header,el.firstChild);}header.querySelector('strong').textContent=({users:'Users',rfi:'RFI',dpr:'DPR',drawings:'Drawings',activity:'Activity',slider:'Home Slider',contact:'Contacts',about:'About',automation:'AI Automation'}[tab]||'Admin');}
+ if(tab==='automation')resetAutomationShowcase();
  if(tab==='dpr'){loadAdminDocuments('dpr','adminDocsList');loadAdminDprRows();}
  if(tab==='drawings')loadAdminDocuments('drawing','adminDrawingDocsList');
  if(tab==='rfi')loadAdminRfis();
