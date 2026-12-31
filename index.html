@@ -1243,6 +1243,31 @@ function updateStats(){}
 function resetForm(){$('rfiForm').reset();initForm()}
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 const aiChatHistory=[];
+function renderChatMarkdown(input){
+ const escapeChatHtml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const lines=String(input||'').replace(/\r\n?/g,'\n').split('\n');
+ let out=[],list=null;
+ const closeList=()=>{if(list){out.push('</'+list+'>');list=null;}};
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){closeList();continue;}
+  const h=line.match(/^(#{1,3})\s+(.+)$/);
+  if(h){closeList();out.push('<h'+h[1].length+'>'+inline(h[2])+'</h'+h[1].length+'>');continue;}
+  const bullet=line.match(/^[-*•]\s+(.+)$/),number=line.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||number){const tag=bullet?'ul':'ol';if(list!==tag){closeList();list=tag;out.push('<'+tag+'>');}out.push('<li>'+inline((bullet||number)[1])+'</li>');continue;}
+  closeList();
+  if(/^>\s?/.test(line)){out.push('<blockquote>'+inline(line.replace(/^>\s?/,''))+'</blockquote>');continue;}
+  out.push('<p>'+inline(line)+'</p>');
+ }
+ closeList();return out.join('');
+ function inline(s){
+  let t=escapeChatHtml(s);
+  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+  t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
+  t=t.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/(^|[^_])_([^_\n]+)_/g,'$1<em>$2</em>');
+  return t;
+ }
+}
 async function sendChat(message){
  const q=String(message||'').trim();if(!q)return;
  const input=$('chatInput'),send=input?.parentElement?.querySelector('button'),stream=$('chatStream');
@@ -1261,7 +1286,7 @@ async function sendChat(message){
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||'AI request failed.');
   const reply=String(data.reply||'').trim();if(!reply)throw new Error('AI returned an empty response.');
-  ai.textContent=reply;
+  ai.innerHTML=renderChatMarkdown(reply);
   aiChatHistory.push({role:'user',text:q},{role:'model',text:reply});
   if(aiChatHistory.length>24)aiChatHistory.splice(0,aiChatHistory.length-24);
  }catch(error){ai.textContent=error.message||'AI Chat is temporarily unavailable.';}
@@ -1557,4 +1582,18 @@ async function refreshCurrentScreen(){
 
 <style>
 .orbit-chat-mark{width:48px!important;height:48px!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:block!important}
+</style>
+
+<style id="orbit-chat-markdown-styles">
+.chat-line.ai{white-space:normal;overflow-wrap:anywhere}
+.chat-line.ai p{margin:0 0 9px}
+.chat-line.ai p:last-child{margin-bottom:0}
+.chat-line.ai h1,.chat-line.ai h2,.chat-line.ai h3{font-weight:750;line-height:1.3;color:#fff;margin:13px 0 7px;letter-spacing:-.2px}
+.chat-line.ai h1{font-size:19px}.chat-line.ai h2{font-size:16px}.chat-line.ai h3{font-size:14px}
+.chat-line.ai strong{font-weight:750;color:#fff}
+.chat-line.ai em{font-style:italic}
+.chat-line.ai ul,.chat-line.ai ol{margin:5px 0 10px;padding-left:21px}
+.chat-line.ai li{padding-left:2px;margin:4px 0}
+.chat-line.ai blockquote{margin:8px 0;padding:7px 10px;border-left:3px solid #f39a49;background:#ffffff0a;border-radius:0 7px 7px 0}
+.chat-line.ai code{font-family:ui-monospace,monospace;background:#111a20;padding:2px 5px;border-radius:4px;font-size:.92em}
 </style>
