@@ -716,7 +716,7 @@ body.auth-check .app{visibility:hidden}
  <div class="record-tools"><input id="billSearch" placeholder="Search invoice, party or particular..." oninput="renderBills()"><select id="billTypeFilter" onchange="renderBills()"><option value="">All Types</option><option>Material</option><option>Labour</option><option>Machinery</option><option>Transport</option><option>Other</option></select></div>
  <div class="recent" id="billRegister"><div class="empty">Loading bills...</div></div>
 </section>
-<section class="screen" id="assistant"><header class="chat-full-header"><button type="button" class="chat-back" onclick="showScreen('home')"><span aria-hidden="true">←</span> Back</button><strong>AI Assistant</strong></header><div class="chat-shell"><div class="chat-stream" id="chatStream"><div class="chat-line ai">Hello! I am your ORBIT AI assistant. Ask me about RFIs, construction work, DPRs, documents, or anything else.</div></div><form class="chat-compose" onsubmit="event.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''"><input id="chatInput" placeholder="Ask anything..." autocomplete="off"><button type="submit" aria-label="Send">➤</button></form></div></section>
+<section class="screen" id="assistant"><header class="chat-full-header"><button type="button" class="chat-back" onclick="showScreen('home')"><span aria-hidden="true">←</span> Back</button><div class="orbit-chat-brand"><span class="orbit-chat-mark">✦</span><div><strong>ORBIT AI</strong><small><i></i> Your construction assistant</small></div></div><span class="chat-header-spark">✧</span></header><div class="chat-shell"><div class="chat-stream" id="chatStream"><div class="chat-welcome"><div class="chat-welcome-icon">✦</div><div class="chat-welcome-kicker">WELCOME TO ORBIT</div><h2>How can I help<br>you today?</h2><p>Ask anything about your site work, RFI, DPR or project documentation.</p><span class="chat-welcome-tag">AI POWERED ASSISTANT</span></div><div class="chat-line ai">Hello! I am your ORBIT AI assistant. Tell me what you need help with.</div></div><div class="chat-options" aria-label="Suggested questions"><button type="button" onclick="sendChat('Help me prepare an RFI.')">＋ Create an RFI</button><button type="button" onclick="sendChat('Write a professional DPR description for my site activity.')">＋ DPR writing</button><button type="button" onclick="sendChat('Explain a construction procedure.')">＋ Construction help</button><button type="button" onclick="sendChat('Help me with an Excel formula.')">＋ Excel help</button></div><form class="chat-compose" onsubmit="event.preventDefault();sendChat($('chatInput').value);$('chatInput').value=''"><div class="chat-input-wrap"><span>✧</span><input id="chatInput" placeholder="Message ORBIT AI..." autocomplete="off"></div><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5L4 12Z"/><path d="m11.5 13.5 4-4"/></svg></button></form><div class="chat-compose-caption">ORBIT AI can make mistakes. Verify important technical information.</div></div></section>
 <section class="screen" id="contacts"><div class="simple-page-header"><button type="button" onclick="showScreen('home')">← Back</button><strong>Contacts</strong><span></span></div><div class="contact-list">
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=160&h=160&fit=crop&crop=faces" alt="Project Manager"><div class="contact-info"><strong>Staff Name</strong><span>Project Manager</span></div><div class="contact-actions"><a href="#" aria-label="Call unavailable" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" aria-label="WhatsApp unavailable" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div>
 <div class="contact-card"><img class="contact-photo" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces" alt="Site Engineer"><div class="contact-info"><strong>Staff Name</strong><span>Site Engineer</span></div><div class="contact-actions"><a href="#" onclick="event.preventDefault();toast('Phone number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2z"/></svg></a><a href="#" class="whatsapp" onclick="event.preventDefault();toast('WhatsApp number will be added before launch.')"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5"/></svg></a></div></div>
@@ -1487,4 +1487,64 @@ async function refreshCurrentScreen(){
 
 <style>
 .orbit-knowledge-card{padding:18px!important}.orbit-knowledge-note{margin:12px 0 16px;padding:13px 14px;border:1px solid #55402e;background:#29221c;border-radius:12px;color:#d8c3ae;font-size:12px;line-height:1.7}.orbit-knowledge-label{display:block;margin:0 0 8px;color:#ffad68;font-size:12px;font-weight:800}.orbit-knowledge-textarea{width:100%;min-height:320px;resize:vertical;padding:14px;border:1px solid #42484e;border-radius:13px;background:#101214;color:#f1f2f3;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}.orbit-knowledge-textarea:focus{border-color:#f28b32;box-shadow:0 0 0 3px #f28b3220}.orbit-knowledge-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}.orbit-knowledge-footer span,.orbit-knowledge-status{font-size:11px;color:#a0a6ad}.orbit-knowledge-status{margin:12px 0 0}
+</style>
+
+<style>
+
+/* ORBIT AI — premium chat experience */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+#assistant,.chat-full-header,.chat-shell{font-family:'Manrope','DM Sans',Inter,ui-sans-serif,system-ui,sans-serif}
+.chat-full-header{height:72px;padding:0 19px;background:linear-gradient(115deg,#101820 0%,#1b242d 55%,#292016 100%);border-bottom:1px solid #39414a;box-shadow:0 8px 28px #0008}
+.chat-full-header strong{position:static;left:auto;transform:none}
+.chat-back{position:relative;z-index:2;color:#ffad68;font-weight:750;font-size:12px;letter-spacing:.1px}
+.chat-back span{font-size:25px}
+.orbit-chat-brand{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.orbit-chat-mark{width:37px;height:37px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#ffb36c,#ed7b22);color:#1a1714;font-size:22px;box-shadow:0 5px 18px #f28b3240}
+.orbit-chat-brand div{display:flex;flex-direction:column;gap:3px}
+.orbit-chat-brand strong{font-size:14px;letter-spacing:1.2px;color:#f7f7f5}
+.orbit-chat-brand small{display:flex;align-items:center;gap:6px;font-size:9px;color:#aab5bf;letter-spacing:.15px}
+.orbit-chat-brand small i{width:6px;height:6px;border-radius:50%;background:#53d69a;box-shadow:0 0 9px #53d69a;display:inline-block}
+.chat-header-spark{margin-left:auto;color:#f5a15c;font-size:23px;opacity:.8}
+#assistant .chat-shell{top:72px;background:radial-gradient(ellipse at 50% -10%,#273442 0%,#151b21 38%,#101214 78%);border:0}
+#assistant .chat-stream{gap:14px;padding:22px 16px 18px;scrollbar-width:thin;scrollbar-color:#4b535b transparent}
+.chat-welcome{position:relative;overflow:hidden;max-width:620px;width:100%;margin:0 auto 3px;padding:23px 21px 20px;border:1px solid #4b4339;border-radius:22px;background:linear-gradient(130deg,#252b30 0%,#20272d 55%,#352719 140%);box-shadow:0 16px 35px #0004}
+.chat-welcome:after{content:"";position:absolute;width:170px;height:170px;right:-55px;top:-85px;border-radius:50%;border:1px solid #f4a15b26;box-shadow:0 0 0 18px #f4a15b08,0 0 0 38px #f4a15b05}
+.chat-welcome-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#ffb36c,#e77b25);color:#191612;font-size:23px;box-shadow:0 7px 18px #f28b3230;margin-bottom:15px}
+.chat-welcome-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#f4a15b}
+.chat-welcome h2{font-size:clamp(24px,6vw,31px);line-height:1.17;letter-spacing:-1.1px;color:#f6f6f4;margin:8px 0}
+.chat-welcome p{max-width:390px;font-size:11px;line-height:1.75;color:#b9c2c9;margin:0 0 15px}
+.chat-welcome-tag{display:inline-flex;padding:6px 9px;border:1px solid #ffffff20;border-radius:30px;color:#d4d9dd;font-size:8px;font-weight:800;letter-spacing:1.1px;background:#ffffff08}
+.chat-line{max-width:min(86%,680px);padding:12px 15px;border-radius:17px;font-size:13px;line-height:1.7;letter-spacing:.02px;box-shadow:0 7px 18px #0002;animation:orbitMessageIn .28s ease both}
+.chat-line.ai{align-self:flex-start;background:linear-gradient(145deg,#252e36,#20272e);border:1px solid #39434c;border-top-left-radius:5px;color:#edf1f4}
+.chat-line.user{align-self:flex-end;background:linear-gradient(135deg,#f6a04e,#e87a25);border:1px solid #ffb56d;border-top-right-radius:5px;color:#21170f;font-weight:600;box-shadow:0 7px 20px #e77b2530}
+@keyframes orbitMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#assistant .chat-options{gap:8px;padding:12px 15px 13px;border-top:1px solid #2d353d;background:linear-gradient(180deg,#171d22,#14191e);scrollbar-width:none}
+#assistant .chat-options::-webkit-scrollbar{display:none}
+#assistant .chat-options button{border:1px solid #4a4035;border-radius:13px;padding:10px 13px;background:linear-gradient(145deg,#282c30,#202428);color:#ffc18d;font:700 10px 'Manrope','DM Sans',sans-serif;box-shadow:0 4px 12px #0002;transition:transform .2s,border-color .2s,background .2s}
+#assistant .chat-options button:active{transform:scale(.96);background:#3a2b20}
+#assistant .chat-compose{align-items:center;gap:10px;padding:12px 15px 7px;background:#14191e;border-top:1px solid #2d353d}
+.chat-input-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 13px;border:1px solid #46515b;border-radius:17px;background:linear-gradient(145deg,#222930,#1b2228);box-shadow:inset 0 1px 3px #0005}
+.chat-input-wrap>span{font-size:18px;color:#f5a15c}
+.chat-input-wrap input{width:100%;min-width:0;height:47px;padding:0;border:0!important;outline:0;background:transparent!important;color:#f5f6f7;font:500 12px 'Manrope','DM Sans',sans-serif!important;box-shadow:none!important}
+.chat-input-wrap input::placeholder{color:#929da7}
+#assistant .chat-compose>button{width:47px;height:47px;flex:0 0 47px;border-radius:16px;background:linear-gradient(145deg,#ffb46d,#ed7c27);color:#171411;display:grid;place-items:center;box-shadow:0 6px 18px #f28b3240;transition:transform .2s,filter .2s}
+#assistant .chat-compose>button:active{transform:scale(.92);filter:brightness(1.08)}
+#assistant .chat-compose>button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chat-compose-caption{padding:0 12px 9px;text-align:center;background:#14191e;color:#7f8a94;font:9px 'DM Sans',sans-serif;letter-spacing:.1px}
+@media(min-width:650px){
+ #assistant .chat-stream{padding-top:28px;padding-bottom:25px}
+ .chat-welcome{padding:27px 29px}
+ #assistant .chat-options{justify-content:center}
+ #assistant .chat-compose{padding-top:14px}
+ .chat-compose-caption{padding-bottom:13px}
+}
+@media(max-width:380px){
+ .chat-full-header{padding:0 12px}
+ .chat-back{font-size:0;gap:0}
+ .chat-back span{font-size:25px}
+ .orbit-chat-mark{width:33px;height:33px}
+ .orbit-chat-brand strong{font-size:12px}
+ .chat-welcome{padding:19px 17px}
+}
+
 </style>
